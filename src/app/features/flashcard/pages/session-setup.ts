@@ -13,8 +13,8 @@ import { FlashcardSessionService } from '../services/flashcard-session.service';
   selector: 'app-session-setup',
   imports: [FormsModule, RouterLink, LearningNav],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="mx-auto max-w-3xl px-6 py-8">
-    <app-learning-nav />
+  template: `<app-learning-nav />
+  <div class="mx-auto max-w-3xl px-6 pb-8">
     <h1 class="text-xl font-bold">Start a lesson session</h1>
     @if (invalid()) {
       <p role="alert">Invalid lesson. Choose a lesson from the dashboard.</p>

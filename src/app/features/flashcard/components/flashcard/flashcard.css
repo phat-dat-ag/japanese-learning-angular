@@ -1,25 +1,26 @@
 :host {
   display: block;
-}
-
-.flashcard {
   position: relative;
   max-width: 36rem;
   margin-inline: auto;
+}
+
+.flashcard {
   perspective: 1600px;
 }
 
 .flip-control {
   position: absolute;
-  inset: auto 1rem 0.5rem;
+  inset: auto 1rem 0.75rem;
   z-index: 2;
   width: calc(100% - 2rem);
   border: 0;
-  border-radius: 1.5rem;
+  border-radius: 0.875rem;
   background: transparent;
   transform-style: preserve-3d;
   color: #3730a3;
-  height: 2rem;
+  height: 2.75rem;
+  font-weight: 600;
   font-size: 0.75rem;
   cursor: pointer;
 }
@@ -30,8 +31,13 @@
   display: grid;
   place-items: center;
   border-radius: inherit;
-  background: #e0e7ff;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
   backface-visibility: hidden;
+}
+
+.flip-control:hover .flip-label {
+  background: #dbe3ff;
 }
 
 .flip-label-front {
@@ -43,8 +49,8 @@
 }
 
 .flip-control:focus-visible {
-  outline: 3px solid #4f46e5;
-  outline-offset: 6px;
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
 }
 
 .card-turn {
@@ -58,29 +64,32 @@
 }
 
 .card-face {
+  position: relative;
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 1.25rem 1.25rem 3.25rem;
+  padding: 0.75rem clamp(1rem, 3vw, 1.5rem) 4.5rem;
   border-radius: 1.5rem;
   backface-visibility: hidden;
   overflow-wrap: anywhere;
-  box-shadow: 0 20px 55px -25px rgb(49 46 129 / 45%);
+  box-shadow:
+    0 14px 34px -16px rgb(49 46 129 / 40%),
+    0 2px 6px rgb(49 46 129 / 8%);
 }
 
 .card-front {
   color: white;
   background:
-    radial-gradient(ellipse at top right, #6366f1, transparent 65%),
-    linear-gradient(145deg, #312e81, #4338ca 60%, #115e59);
+    radial-gradient(ellipse at top right, #6d45cd, transparent 68%),
+    linear-gradient(145deg, #312e81, #4338ca 55%, #4c1d95);
 }
 
 .card-back {
   font-size: 0.875rem;
   transform: rotateY(180deg);
   border: 1px solid #e0e7ff;
-  background: linear-gradient(145deg, #ffffff, #eef2ff);
+  background: linear-gradient(145deg, #ffffff 40%, #f5f3ff);
 }
 
 .eyebrow {
@@ -90,20 +99,15 @@
   text-transform: uppercase;
 }
 
-.card-back .eyebrow,
-.flip-label-back {
-  font-size: 0.625rem;
-}
-
 .word-block {
   margin-block: auto;
-  padding-block: 1rem;
+  padding-block: 1.25rem;
   text-align: center;
 }
 
 .vocabulary-word {
   font-size: clamp(3rem, 10vw, 5rem);
-  line-height: 1.25;
+  line-height: 1.3;
   font-weight: 800;
   text-shadow: 0 4px 24px rgb(0 0 0 / 15%);
 }
@@ -113,7 +117,7 @@
   margin-top: 0.75rem;
   font-size: clamp(1.25rem, 4vw, 1.75rem);
   line-height: 1.4;
-  color: #a5f3fc;
+  color: #e0e7ff;
 }
 
 .reading {
@@ -141,14 +145,15 @@
 
 .example-panel {
   border: 1px solid rgb(255 255 255 / 20%);
-  border-radius: 1.25rem;
-  background: rgb(15 23 42 / 20%);
-  padding: 1.25rem;
+  border-radius: 1rem;
+  background: rgb(30 27 75 / 32%);
+  padding: clamp(1rem, 3vw, 1.25rem);
 }
 
 .example-text {
   font-size: clamp(1rem, 3vw, 1.25rem);
-  line-height: 1.9;
+  line-height: 1.85;
+  line-break: strict;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -161,7 +166,8 @@
   visibility: hidden;
 }
 
-.word-block:has(.vocabulary-word:hover, .normalized-word:hover, :focus-visible) .vocabulary-readings,
+.word-block:has(.vocabulary-word:hover, .normalized-word:hover, :focus-visible)
+  .vocabulary-readings,
 .vocabulary-readings:hover {
   visibility: visible;
 }

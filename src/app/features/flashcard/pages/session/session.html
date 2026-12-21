@@ -1,5 +1,5 @@
-<div class="mx-auto max-w-3xl px-4 py-6">
-  <app-learning-nav />
+<app-learning-nav />
+<div class="mx-auto max-w-3xl px-4 pb-6">
   @if (invalid()) {
   <h1 class="text-xl font-bold">Session unavailable</h1>
   } @else {
@@ -16,7 +16,7 @@
     <p role="status" class="my-3">
       {{ session.completedCount }} of {{ session.itemCount }} cards completed
     </p>
-    <progress class="w-full accent-indigo-600" [value]="session.completedCount" [max]="session.itemCount"
+    <progress class="mb-2 block h-2.5 w-full overflow-hidden rounded-full bg-gray-200 accent-indigo-600 appearance-none [&::-webkit-progress-bar]:bg-gray-200 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-indigo-600 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-indigo-600" [value]="session.completedCount" [max]="session.itemCount"
       aria-label="Session completion"></progress>
     @if (session.status === 'COMPLETED') {
     <h2 class="mt-6 text-lg font-semibold">Session completed</h2>
@@ -27,15 +27,16 @@
     <p class="my-3">Your accepted reviews and learning progress have been kept.</p>
     } @else {
     @if (player.card(); as card) {
-    <div class="my-3 flex justify-end">
-      <app-bookmark-button [vocabularyId]="card.vocabulary.id"
-        [bookmarked]="bookmarks.values().get(card.vocabulary.id) ?? card.bookmarked"
-        [busy]="bookmarks.saving() !== null" (changed)="bookmarks.save(card.vocabulary.id, $event)" />
-    </div>
     @if (bookmarks.error()) {
     <p role="alert" class="text-red-700">{{ bookmarks.error() }}</p>
     }
-    <app-flashcard [card]="card" (flippedChange)="player.revealed.set($event)" />
+    <app-flashcard [card]="card" (flippedChange)="player.revealed.set($event)">
+      <ng-template #bookmark>
+        <app-bookmark-button [word]="card.vocabulary.word" [vocabularyId]="card.vocabulary.id"
+          [bookmarked]="bookmarks.values().get(card.vocabulary.id) ?? card.bookmarked"
+          [busy]="bookmarks.saving() !== null" (changed)="bookmarks.save(card.vocabulary.id, $event)" />
+      </ng-template>
+    </app-flashcard>
     <fieldset class="mt-5" [disabled]="!player.canRate()">
       <legend class="mb-2 text-sm text-gray-600">
         Reveal the answer, then rate your recall. AGAIN does not repeat this card in the
@@ -44,7 +45,12 @@
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
         @for (rating of ratings; track rating) {
         <button type="button" (click)="player.rate(rating)"
-          class="rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
+          [attr.data-rating]="rating"
+          class="rounded-xl border px-3 py-3 text-sm font-bold shadow-sm enabled:hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-70 disabled:shadow-none
+            data-[rating=AGAIN]:border-rose-300 data-[rating=AGAIN]:bg-rose-50 data-[rating=AGAIN]:text-rose-800
+            data-[rating=HARD]:border-amber-300 data-[rating=HARD]:bg-amber-50 data-[rating=HARD]:text-amber-900
+            data-[rating=GOOD]:border-green-300 data-[rating=GOOD]:bg-green-50 data-[rating=GOOD]:text-green-800
+            data-[rating=EASY]:border-blue-300 data-[rating=EASY]:bg-blue-50 data-[rating=EASY]:text-blue-800">
           {{ rating }}
         </button>
         }

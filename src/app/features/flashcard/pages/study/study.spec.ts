@@ -33,14 +33,13 @@ describe('Study lesson metadata', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        {
-          provide: FlashcardLearningService,
-          useValue: { statistics: () => of(learningSuccess(statisticsFixture)) },
-        },
         { provide: ActivatedRoute, useValue: { paramMap: params } },
       ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
+    vi.spyOn(TestBed.inject(FlashcardLearningService), 'statistics').mockReturnValue(
+      of({ success: true as const, data: statisticsFixture, meta }),
+    );
     fixture = TestBed.createComponent(Study);
     element = fixture.nativeElement;
     fixture.detectChanges();
@@ -149,6 +148,68 @@ describe('Study lesson metadata', () => {
     expect(element.querySelectorAll<HTMLButtonElement>('nav button')[1].disabled).toBe(true);
     element.querySelectorAll<HTMLButtonElement>('nav button')[0].click();
     http.expectOne(cardsUrl).flush({ success: true, data: emptyPage, meta });
+  });
+
+  it('keeps the confirmed bookmark and progress until a write succeeds', async () => {
+    http.expectOne(url).flush(learningSuccess([lesson]));
+    http.expectOne(cardsUrl).flush(
+      learningSuccess({
+        ...emptyPage,
+        totalElements: 2,
+        totalPages: 1,
+        flashcardItems: [
+          { id: 7, word: '??', progress: unseenProgress, bookmarked: false },
+          {
+            id: 8,
+            word: '??',
+            progress: { ...unseenProgress, status: 'REVIEW' },
+            bookmarked: true,
+          },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+    const buttons = element.querySelectorAll<HTMLButtonElement>('li button');
+    expect(buttons).toHaveLength(2);
+    const [save, remove] = Array.from(buttons);
+    expect(save.closest('a')).toBeNull();
+    expect(save.textContent?.trim()).toBe('');
+    expect(save.getAttribute('aria-label')).toBe('Bookmark ??');
+    expect(save.getAttribute('aria-pressed')).toBe('false');
+    expect(save.querySelector('svg')?.getAttribute('fill')).toBe('none');
+    expect(remove.getAttribute('aria-label')).toBe('Remove bookmark for ??');
+    expect(remove.querySelector('svg')?.getAttribute('fill')).toBe('currentColor');
+    save.click();
+    save.click();
+    fixture.detectChanges();
+    expect(save.disabled).toBe(true);
+    expect(save.getAttribute('aria-pressed')).toBe('false');
+    const endpoint = '/api/v1/flashcards/7/bookmark';
+    http
+      .expectOne({ method: 'PUT', url: endpoint })
+      .flush(learningSuccess({ vocabularyId: 7, bookmarked: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(save.getAttribute('aria-pressed')).toBe('true');
+    expect(save.title).toBe('Remove bookmark for ??');
+    save.click();
+    http
+      .expectOne({ method: 'DELETE', url: endpoint })
+      .flush('private', { status: 500, statusText: 'Error' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(save.getAttribute('aria-pressed')).toBe('true');
+    expect(element.querySelector('[role="alert"]')).toBeTruthy();
+    save.click();
+    http
+      .expectOne({ method: 'DELETE', url: endpoint })
+      .flush(learningSuccess({ vocabularyId: 7, bookmarked: false }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(save.getAttribute('aria-pressed')).toBe('false');
+    expect(element.querySelector('[role="alert"]')).toBeNull();
+    expect(save.closest('li')?.textContent).toContain('NEW');
+    expect(remove.closest('li')?.textContent).toContain('REVIEW');
   });
 
   it('handles flashcard failures and reloads on retry', () => {

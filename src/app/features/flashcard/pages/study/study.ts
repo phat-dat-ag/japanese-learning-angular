@@ -13,7 +13,7 @@ import {
 } from 'rxjs';
 
 import { BookmarkState } from '../../services/bookmark-state';
-import { BookmarkButton } from '../../components/bookmark-button';
+import { VocabularyCard } from '../../components/vocabulary-card';
 import { ProgressSummary } from '../../components/progress-summary';
 import { FlashcardLearningService } from '../../services/flashcard-learning.service';
 import { LearningStatistics } from '../../models/learning.model';
@@ -36,7 +36,7 @@ type StudyState =
 
 @Component({
   selector: 'app-study',
-  imports: [RouterLink, ProgressSummary, BookmarkButton],
+  imports: [RouterLink, ProgressSummary, VocabularyCard],
   providers: [BookmarkState],
   templateUrl: './study.html',
   host: { '(window:focus)': 'retry()' },

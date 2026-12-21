@@ -1,10 +1,13 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   input,
   linkedSignal,
   output,
+  TemplateRef,
 } from '@angular/core';
 import { Flashcard as FlashcardModel } from '../../models/flashcard.model';
 
@@ -23,11 +26,13 @@ function splitMorae(reading: string): string[] {
 
 @Component({
   selector: 'app-flashcard',
+  imports: [NgTemplateOutlet],
   templateUrl: './flashcard.html',
   styleUrl: './flashcard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Flashcard {
+  readonly bookmark = contentChild('bookmark', { read: TemplateRef });
   readonly card = input.required<FlashcardModel>();
   readonly flipped = linkedSignal({ source: this.card, computation: () => false });
   readonly examples = computed(() => this.card().examples.slice(0, 1));

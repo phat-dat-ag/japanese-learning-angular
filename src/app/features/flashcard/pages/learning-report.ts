@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { combineLatest, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { LearningNav } from '../components/learning-nav';
 import { ProgressSummary } from '../components/progress-summary';
-import { BookmarkButton } from '../components/bookmark-button';
+import { VocabularyCard } from '../components/vocabulary-card';
 import { learningView } from '../models/learning-view-state';
 import { LearningScope } from '../models/learning.model';
 import {
@@ -19,7 +18,7 @@ import { BookmarkState } from '../services/bookmark-state';
 
 @Component({
   selector: 'app-learning-report',
-  imports: [FormsModule, RouterLink, DatePipe, LearningNav, ProgressSummary, BookmarkButton],
+  imports: [FormsModule, RouterLink, LearningNav, ProgressSummary, VocabularyCard],
   providers: [BookmarkState],
   host: { '(window:focus)': 'refresh()' },
   templateUrl: './learning-report.html',

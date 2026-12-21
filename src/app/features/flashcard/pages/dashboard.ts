@@ -15,8 +15,8 @@ import { FlashcardSessionService } from '../services/flashcard-session.service';
   imports: [RouterLink, DatePipe, LevelList, LearningNav, ProgressSummary],
   host: { '(window:focus)': 'refresh()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="mx-auto max-w-6xl px-6 pt-8">
-      <app-learning-nav />
+  template: `<app-learning-nav />
+    <div class="mx-auto max-w-6xl px-6">
       <h1 class="mb-5 text-3xl font-bold text-gray-900">Your learning progress</h1>
       @let overview = statistics();
       @if (overview.status === 'loaded') {

@@ -1,12 +1,21 @@
 @let detail = card();
+<ng-template #faceAction>
+  @if (bookmark(); as action) {
+    <div class="absolute top-3 right-3 rounded-xl bg-white shadow-sm ring-1 ring-indigo-100"
+      (click)="$event.stopPropagation()">
+      <ng-container [ngTemplateOutlet]="action" />
+    </div>
+  }
+</ng-template>
 <article class="flashcard" aria-label="Vocabulary flashcard" (click)="flip()">
   <div class="card-turn" [class.is-flipped]="flipped()">
     <section class="card-face card-front" [attr.inert]="flipped() ? '' : null" [attr.aria-hidden]="flipped()">
-      <header class="flex flex-wrap items-center justify-between gap-3">
+      <ng-container [ngTemplateOutlet]="faceAction" />
+      <header class="flex min-h-11 flex-wrap items-center justify-between gap-2 pr-12">
         <p class="eyebrow">Recall the meaning</p>
         <div class="flex flex-wrap gap-2">
           @for (level of detail.levels; track $index) {
-          <span class="rounded-full border border-white/30 px-3 py-1 text-xs font-semibold">{{
+          <span class="rounded-full border border-white/35 bg-white/10 px-3 py-1 text-xs font-semibold">{{
             level.name
             }}</span>
           }
@@ -48,7 +57,8 @@
       </section>
     </section>
     <section class="card-face card-back" [attr.inert]="flipped() ? null : ''" [attr.aria-hidden]="!flipped()">
-      <header class="flex flex-wrap items-center justify-between gap-3">
+      <ng-container [ngTemplateOutlet]="faceAction" />
+      <header class="flex min-h-11 flex-wrap items-center justify-between gap-2 pr-12">
         <p class="eyebrow text-indigo-700">Make it memorable</p>
         <span lang="ja" class="text-xl font-bold text-indigo-700">{{
           detail.vocabulary.word
