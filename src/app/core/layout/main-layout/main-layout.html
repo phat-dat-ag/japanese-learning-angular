@@ -1,15 +1,53 @@
-<div class="flex min-h-screen flex-col bg-gray-50">
-  <app-header (toggleSidebarFromHeader)="toggleSidebar()" />
-
-  <div class="flex flex-1 flex-col lg:flex-row">
+﻿<div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] grid-cols-1 bg-gray-50">
+  <app-header [sidebarOpen]="isSidebarOpen()" (toggleSidebarFromHeader)="toggleSidebar()" />
+  <div class="flex min-h-0">
     @if (isSidebarOpen()) {
-      <app-sidebar />
+      <app-sidebar class="w-full shrink-0 overflow-y-auto lg:w-64" />
     }
-
-    <main class="min-w-0 flex-1 p-4 sm:p-6">
-      <router-outlet />
-    </main>
+    <div class="relative min-w-0 flex-1" [class.hidden]="mobile() && isSidebarOpen()">
+      <main
+        #pane
+        tabindex="0"
+        aria-label="Learning content"
+        class="h-full overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 [scrollbar-gutter:stable]"
+      >
+        <div #content class="flow-root p-4 wrap-anywhere sm:p-6">
+          <router-outlet />
+        </div>
+        @if (canScrollUp() || canScrollDown()) {
+          <div aria-hidden="true" class="h-14"></div>
+        }
+      </main>
+      <div class="absolute right-5 bottom-2 flex gap-2 sm:right-7 sm:bottom-3">
+        @for (direction of directions; track direction) {
+          @if (direction === 'top' ? canScrollUp() : canScrollDown()) {
+            <button
+              type="button"
+              [attr.aria-label]="'Scroll to ' + direction"
+              [title]="'Scroll to ' + direction"
+              (click)="scrollTo(direction)"
+              class="grid size-11 place-items-center rounded-full border border-indigo-200 bg-white text-indigo-700 shadow-md hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-5"
+                [class.rotate-180]="direction === 'bottom'"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 20V4m-7 7 7-7 7 7"
+                />
+              </svg>
+            </button>
+          }
+        }
+      </div>
+    </div>
   </div>
-
   <app-footer />
 </div>

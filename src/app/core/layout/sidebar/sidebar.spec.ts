@@ -1,3 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../../app.routes';
+import { AuthSession } from '../../auth/auth-session.service';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -9,7 +13,7 @@ describe('Sidebar', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideRouter([])],
+      providers: [provideHttpClient(), provideRouter(routes)],
       imports: [Sidebar],
     }).compileComponents();
 
@@ -20,5 +24,35 @@ describe('Sidebar', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('nav a'), (a: HTMLAnchorElement) =>
+        a.getAttribute('href'),
+      ),
+    ).toEqual([
+      '/',
+      '/vocabulary',
+      '/grammar',
+      '/kanji',
+      '/flashcards',
+      '/kanji-quiz',
+      '/daily-practice',
+      '/progress',
+    ]);
+  });
+  it.each([
+    ['/vocabulary', 'Vocabulary'],
+    ['/kanji', 'Kanji'],
+    ['/daily-practice', 'Daily Practice'],
+    ['/progress', 'Progress'],
+  ])('opens %s with its own active link', async (url, feature) => {
+    const session = TestBed.inject(AuthSession);
+    session.replace({ accessToken: 'access', refreshToken: 'refresh', expiresIn: 60 });
+    session.setUser({ userId: 'account', username: 'Learner', role: 'User' });
+    const harness = await RouterTestingHarness.create(url);
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('main')?.textContent).toContain(feature);
+    expect(root.querySelector('h1')?.textContent).toContain('Feature under development');
+    expect(root.querySelector('nav a[aria-current="page"]')?.getAttribute('href')).toBe(url);
+    expect(root.querySelector('main a')?.getAttribute('href')).toBe('/');
   });
 });
