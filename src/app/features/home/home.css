@@ -1,0 +1,28 @@
+﻿.welcome {
+  background: linear-gradient(115deg, #eef2ff, #ede9fe 65%, #fce7f3);
+}
+
+.welcome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./landscape.svg') right bottom / contain no-repeat;
+  mask-image: linear-gradient(to right, transparent 45%, black 67%);
+  pointer-events: none;
+}
+
+@media (width < 40rem) {
+  .welcome {
+    padding-bottom: 7rem;
+  }
+
+  .welcome::after {
+    background-size: auto 8rem;
+    mask-image: linear-gradient(to right, transparent, black 40%);
+  }
+}
+
+a:focus-visible {
+  outline: 3px solid var(--color-indigo-600);
+  outline-offset: 3px;
+}
