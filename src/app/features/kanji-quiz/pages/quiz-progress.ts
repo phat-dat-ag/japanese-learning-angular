@@ -12,6 +12,7 @@ import { QuizPlayerService } from '../services/quiz-player.service';
   selector: 'app-quiz-progress',
   imports: [DecimalPipe, QuizPlayerNav, QuizProgressBreakdownTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './quiz-actions.css',
   templateUrl: './quiz-progress.html',
 })
 export class QuizProgress {

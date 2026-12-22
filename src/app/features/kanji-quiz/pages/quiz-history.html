@@ -1,5 +1,5 @@
-<section class="mx-auto max-w-5xl">
-  <app-quiz-player-nav />
+<app-quiz-player-nav>
+<section>
   <h1 class="text-3xl font-bold text-gray-900">Quiz History</h1>
   <p class="mt-2 text-gray-600">Completed games, newest first. Dates are shown in UTC.</p>
   @let current = state();
@@ -12,13 +12,13 @@
     Invalid history page. Page must be nonnegative and size must be 1–100, within the server
     pagination limit.
   </p>
-  <a [routerLink]="['/kanji-quiz', 'history']" class="mt-4 inline-block font-semibold text-indigo-700 underline">Go to
+  <a [routerLink]="['/kanji-quiz', 'history']" class="quiz-action mt-4">Go to
     first page</a>
   }
   @case ('error') {
   <p role="alert" class="mt-6 text-red-700">{{ current.message }}</p>
   @if (current.retryable) {
-  <button type="button" (click)="retry()" class="mt-4 font-semibold text-indigo-700 underline">
+  <button type="button" (click)="retry()" class="quiz-action mt-4">
     Retry history
   </button>
   }
@@ -26,7 +26,7 @@
   @case ('loaded') {
   @let data = current.data;
   @if (data.items.length) {
-  <div class="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+  <div class="relative mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
     <table class="w-full text-left text-sm">
       <caption class="sr-only">
         Completed quiz sessions
@@ -76,15 +76,16 @@
   <nav aria-label="History pages" class="mt-4 flex flex-wrap gap-4 font-semibold text-indigo-700">
     @if (data.page > 0) {
     <a [routerLink]="['/kanji-quiz', 'history']" [queryParams]="{ page: 0, size: data.size }"
-      class="underline">First</a>
+      class="quiz-action">First</a>
     <a [routerLink]="['/kanji-quiz', 'history']" [queryParams]="{ page: data.page - 1, size: data.size }"
-      class="underline">Previous</a>
+      class="quiz-action">Previous</a>
     }
     @if (data.page + 1 < data.totalPages && (data.page + 1) * data.size <=2147483647) { <a
       [routerLink]="['/kanji-quiz', 'history']" [queryParams]="{ page: data.page + 1, size: data.size }"
-      class="underline">Next</a>
+      class="quiz-action">Next</a>
       }
   </nav>
   }
   }
 </section>
+</app-quiz-player-nav>

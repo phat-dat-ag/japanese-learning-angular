@@ -13,6 +13,7 @@ type HistoryState = QuizReportState<QuizHistoryPage> | { readonly status: 'inval
   selector: 'app-quiz-history',
   imports: [RouterLink, QuizPlayerNav],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './quiz-actions.css',
   templateUrl: './quiz-history.html',
 })
 export class QuizHistory {

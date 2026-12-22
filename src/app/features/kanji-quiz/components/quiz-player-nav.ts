@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 @Component({
   selector: 'app-quiz-player-nav',
   imports: [RouterLink, RouterLinkActive],
+  host: { class: 'mx-auto block max-w-5xl' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav aria-label="Kanji Quiz" class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
@@ -30,6 +31,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         >Progress</a
       >
     </nav>
+    <ng-content />
   `,
 })
-export class QuizPlayerNav { }
+export class QuizPlayerNav {}

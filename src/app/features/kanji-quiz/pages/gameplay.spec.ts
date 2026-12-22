@@ -113,6 +113,7 @@ describe('Gameplay', () => {
     radios[1].click();
     fixture.detectChanges();
     expect(radios[1].checked).toBe(true);
+    expect(fixture.nativeElement.querySelector('label svg, input[aria-description]')).toBeNull();
     expect(radios.filter((radio) => radio.checked)).toHaveLength(1);
     button('Submit answer').click();
     page.submitAnswer();
@@ -125,7 +126,15 @@ describe('Gameplay', () => {
     pending.flush(success(answer));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Incorrect.');
-    expect(fixture.nativeElement.textContent).toContain('Correct answer');
+    expect(fixture.nativeElement.textContent).not.toContain('Correct answer');
+    expect(fixture.nativeElement.textContent).not.toContain('Your answer');
+    expect(radios.map((radio) => radio.getAttribute('aria-description'))).toEqual([
+      'Correct',
+      'Incorrect',
+      null,
+      null,
+    ]);
+    expect(fixture.nativeElement.querySelectorAll('label svg')).toHaveLength(2);
     expect(fixture.nativeElement.textContent).toContain('School');
     expect(fixture.nativeElement.textContent).toContain('Trường học');
     expect(fixture.nativeElement.querySelector('fieldset').disabled).toBe(true);
@@ -149,6 +158,10 @@ describe('Gameplay', () => {
     );
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Correct!');
+    expect(fixture.nativeElement.querySelectorAll('label svg')).toHaveLength(1);
+    expect(
+      fixture.nativeElement.querySelector('input:checked').getAttribute('aria-description'),
+    ).toBe('Correct');
     expect(fixture.nativeElement.textContent).not.toContain('Incorrect.');
   });
 
@@ -224,12 +237,24 @@ describe('Gameplay', () => {
 
   it('requires confirmation before finish and blocks rapid duplicate finishes', () => {
     readyToFinish();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('dialog');
+    // jsdom lacks the browser's modal dialog methods.
+    dialog.showModal = () => {
+      dialog.open = true;
+    };
+    dialog.close = () => {
+      dialog.open = false;
+    };
     button('Finish Game').click();
+    expect(dialog.open).toBe(true);
+    button('Cancel').click();
+    expect(dialog.open).toBe(false);
     http.expectNone(base + '42/finish');
-    confirm.mockReturnValue(true);
     button('Finish Game').click();
-    page.finishGame();
+    const confirm = dialog.querySelector<HTMLButtonElement>('.primary')!;
+    confirm.click();
+    confirm.click();
+    expect(dialog.open).toBe(false);
     page.retry();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Finishing game');
@@ -310,7 +335,6 @@ describe('Gameplay', () => {
     'reloads after finish HTTP %s and recognizes an already committed completion',
     (status) => {
       readyToFinish();
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
       page.finishGame();
       fail('/finish', status);
       page.finishGame();
@@ -351,7 +375,6 @@ describe('Gameplay', () => {
         pending = http.expectOne(base + '42/answers');
       } else {
         readyToFinish();
-        vi.spyOn(window, 'confirm').mockReturnValue(true);
         page.finishGame();
         pending = http.expectOne(base + '42/finish');
       }
@@ -371,7 +394,6 @@ describe('Gameplay', () => {
   });
   it('opens results after a successful finish without creating or answering again', () => {
     readyToFinish();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     page.finishGame();
     http.expectOne(base + '42/finish').flush(success(completion));
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith([

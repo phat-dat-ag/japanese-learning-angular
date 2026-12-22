@@ -1,5 +1,5 @@
+<app-quiz-player-nav>
 <section class="mx-auto max-w-4xl">
-  <app-quiz-player-nav />
   <h1 class="text-3xl font-bold text-gray-900">Quiz Results</h1>
   @let current = state();
   @switch (current.status) {
@@ -14,7 +14,7 @@
     This game is not completed. Finish it before reviewing answers.
   </p>
   <a [routerLink]="['/kanji-quiz', 'sessions', current.sessionId]"
-    class="mt-4 inline-block font-semibold text-indigo-700 underline">Resume game</a>
+    class="quiz-action mt-4">Resume game</a>
   }
   @case ('abandoned') {
   <p role="status" class="mt-6 text-gray-700">
@@ -24,7 +24,7 @@
   @case ('error') {
   <p role="alert" class="mt-6 text-red-700">{{ current.message }}</p>
   @if (current.retryable) {
-  <button type="button" (click)="retry()" class="mt-4 font-semibold text-indigo-700 underline">
+  <button type="button" (click)="retry()" class="quiz-action mt-4">
     Retry results
   </button>
   }
@@ -63,7 +63,7 @@
     </p>
   </div>
   <h2 class="mt-8 text-xl font-semibold text-gray-900">Question review</h2>
-  <div class="mt-4 space-y-4">
+  <div class="mt-4 grid grid-cols-1 gap-4">
     @for (question of current.data.questions; track question.sessionQuestionId) {
     <app-quiz-question-review [question]="question" />
     } @empty {
@@ -73,3 +73,4 @@
   }
   }
 </section>
+</app-quiz-player-nav>

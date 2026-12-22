@@ -70,6 +70,21 @@ describe('Kanji Quiz player routing', () => {
     expect(TestBed.inject(Router).url).toBe('/admin');
   });
 
+  it('keeps the quiz navigation outside each route-specific content section', async () => {
+    signIn();
+    const harness = await RouterTestingHarness.create();
+    for (const path of ['', '/history', '/progress', '/sessions/42', '/sessions/42/results']) {
+      await harness.navigateByUrl('/kanji-quiz' + path);
+      const layout = harness.routeNativeElement!.querySelector('main app-quiz-player-nav')!;
+      expect(layout.classList.contains('max-w-5xl')).toBe(true);
+      const section = layout.querySelector(':scope > nav + section')!;
+      expect(section).toBeTruthy();
+      if (!path.startsWith('/sessions/')) {
+        expect(section.className).not.toContain('max-w-');
+      }
+    }
+  });
+
   it('shows the player entry point and setup for a User', async () => {
     signIn();
     const harness = await RouterTestingHarness.create('/kanji-quiz');

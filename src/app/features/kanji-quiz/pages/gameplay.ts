@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -49,8 +50,9 @@ type Action =
 
 @Component({
   selector: 'app-quiz-gameplay',
-  imports: [QuizPlayerNav, RouterLink],
+  imports: [QuizPlayerNav, RouterLink, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './quiz-actions.css',
   templateUrl: './gameplay.html',
 })
 export class Gameplay {
@@ -157,7 +159,6 @@ export class Gameplay {
     const state = this.state();
     if (state.status !== 'empty' || state.session.answeredCount !== state.session.questionCount)
       return;
-    if (!window.confirm('Finish this game? All answers have been submitted.')) return;
     this.actions.next({ kind: 'finish' });
   }
 

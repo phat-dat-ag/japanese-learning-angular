@@ -16,6 +16,7 @@ type ResultsState =
   selector: 'app-quiz-results',
   imports: [RouterLink, QuizPlayerNav, QuizQuestionReview],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './quiz-actions.css',
   templateUrl: './quiz-results.html',
 })
 export class QuizResults {
