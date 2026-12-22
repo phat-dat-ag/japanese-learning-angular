@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { grammarReadGuard } from '../grammar/grammar.guard';
 import { ADMIN_SECTIONS } from './admin-sections';
 import { questionEditorGuard } from './kanji-quiz/question-editor.guard';
 
@@ -19,6 +20,12 @@ export const ADMIN_ROUTES: Routes = [
     title: 'Import Vocabulary',
     data: { importKind: 'vocabulary' },
     loadComponent: () => import('./imports/file-import').then((m) => m.FileImport),
+  },
+  {
+    path: 'grammar',
+    canActivate: [grammarReadGuard],
+    canActivateChild: [grammarReadGuard],
+    loadChildren: () => import('../grammar/grammar.routes').then((m) => m.GRAMMAR_ROUTES),
   },
   {
     path: 'lessons',

@@ -1,12 +1,12 @@
-<div class="mx-auto max-w-4xl">
+<div class="mx-auto max-w-[var(--grammar-page-max,var(--container-4xl))]">
   @if (state(); as current) {
   @switch (current.status) {
   @case ('loading') {
-  <a routerLink="/grammar" class="text-indigo-700 underline">Back to grammar lessons</a>
+  <a routerLink=".." class="text-indigo-700 underline">Back to grammar lessons</a>
   <p role="status" class="mt-6">Loading lesson…</p>
   }
   @case ('error') {
-  <a routerLink="/grammar" class="text-indigo-700 underline">Back to grammar lessons</a>
+  <a routerLink=".." class="text-indigo-700 underline">Back to grammar lessons</a>
   <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-6">
     <p role="alert" class="text-red-800">{{ current.message }}</p>
     <button type="button" (click)="retry()"
@@ -17,13 +17,13 @@
   }
   @case ('ready') {
   <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap gap-2 text-sm">
-    <a routerLink="/grammar" class="text-indigo-700 underline">Grammar lessons</a><span aria-hidden="true">/</span><a
-      routerLink="/grammar" [queryParams]="{ level: current.level.code }" class="text-indigo-700 underline">{{
+    <a routerLink=".." class="text-indigo-700 underline">Grammar lessons</a><span aria-hidden="true">/</span><a
+      routerLink=".." [queryParams]="{ level: current.level.code }" class="text-indigo-700 underline">{{
       current.level.code }}</a><span aria-hidden="true">/</span><span aria-current="page" class="text-gray-600">Lesson
       {{ current.lesson.lessonNumber }}</span>
   </nav>
   <article aria-labelledby="lesson-title"
-    class="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 sm:p-8 lg:p-10">
+    class="mx-auto min-w-0 max-w-4xl rounded-2xl border border-gray-200 bg-white p-5 sm:p-8 lg:p-10">
     <header class="mb-8 border-b border-gray-100 pb-6">
       <p class="text-sm font-semibold text-indigo-700">
         {{ current.level.code }} · Lesson {{ current.lesson.lessonNumber }}
@@ -84,13 +84,13 @@
     @case ('ready') {
     <div class="grid gap-4 sm:grid-cols-2">
       @if (current.navigation.previous; as previous) {
-      <a [routerLink]="['/grammar', previous.id]" rel="prev"
+      <a [routerLink]="['..', previous.id]" rel="prev"
         class="min-w-0 rounded-xl border border-gray-200 bg-white p-4 text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600"><span
           class="block text-sm">Previous lesson</span><span class="mt-1 block break-words font-semibold">{{
           previous.lessonNumber }}. {{ previous.title }}</span></a>
       }
       @if (current.navigation.next; as next) {
-      <a [routerLink]="['/grammar', next.id]" rel="next"
+      <a [routerLink]="['..', next.id]" rel="next"
         class="min-w-0 rounded-xl border border-gray-200 bg-white p-4 text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600 sm:col-start-2"><span
           class="block text-sm">Next lesson</span><span class="mt-1 block break-words font-semibold">{{
           next.lessonNumber }}. {{ next.title }}</span></a>
@@ -99,7 +99,7 @@
     }
     }
   </nav>
-  <a routerLink="/grammar" [queryParams]="{ level: current.level.code }"
+  <a routerLink=".." [queryParams]="{ level: current.level.code }"
     class="mt-6 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline focus-visible:outline-indigo-600">Back
     to {{ current.level.code }} lessons</a>
   }
