@@ -97,6 +97,38 @@ describe('Flashcard detail', () => {
 
   afterEach(() => http.verify());
 
+  it('shares the confirmed bookmark across faces without flipping the card', async () => {
+    http.expectOne('/api/v1/flashcards/1?includeLearning=true').flush({ success: true, data: card, meta });
+    fixture.detectChanges();
+    const button = element.querySelector<HTMLButtonElement>('app-bookmark-button button')!;
+    expect(button.title).toBe('Bookmark '+card.vocabulary.word);
+    expect(button.querySelector('svg')?.getAttribute('fill')).toBe('none');
+    button.click();
+    http.expectOne({method:'PUT',url:'/api/v1/flashcards/1/bookmark'}).flush({
+      success:true,data:{vocabularyId:1,bookmarked:true},meta,
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    const flip = element.querySelector<HTMLButtonElement>('.flip-control')!;
+    expect(flip.getAttribute('aria-pressed')).toBe('false');
+    expect(button.closest('.card-front')).toBeTruthy();
+    flip.click();
+    fixture.detectChanges();
+    expect(button.closest('[inert]')).toBeTruthy();
+    const active = element.querySelectorAll<HTMLButtonElement>('.card-face:not([inert]) app-bookmark-button button');
+    expect(active).toHaveLength(1);
+    expect(active[0].closest('.card-back')).toBeTruthy();
+    expect(active[0].getAttribute('aria-pressed')).toBe('true');
+    active[0].click();
+    http.expectOne({ method: 'DELETE', url: '/api/v1/flashcards/1/bookmark' })
+      .flush({ success: true, data: { vocabularyId: 1, bookmarked: false }, meta });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(flip.getAttribute('aria-pressed')).toBe('true');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('requests the card by ID and renders backend detail sections', () => {
     expect(element.textContent).toContain('Loading flashcard');
 

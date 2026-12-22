@@ -125,8 +125,8 @@ test('natural JWT expiration refreshes and restores the same quiz session', asyn
   await login(page, f.player);
   await expect(page).toHaveURL(sessionUrl);
   await expect(page.getByRole('button', { name: 'Finish Game', exact: true })).toBeVisible();
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Finish Game', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Finish Game' }).click();
   await expect(page.getByRole('heading', { name: 'Quiz Results', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
   console.log(

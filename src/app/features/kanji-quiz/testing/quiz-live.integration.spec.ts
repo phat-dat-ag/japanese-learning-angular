@@ -119,7 +119,6 @@ describe.skipIf(!setting)('Kanji Quiz against isolated real Quarkus/MySQL', () =
     });
     admin = TestBed.inject(QuizQuestionService);
     player = TestBed.inject(QuizPlayerService);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -339,10 +338,18 @@ describe.skipIf(!setting)('Kanji Quiz against isolated real Quarkus/MySQL', () =
     click(harness, 'Continue to finish');
     await settled(harness);
     expect(restored.state().status).toBe('empty');
-    vi.mocked(window.confirm).mockReturnValueOnce(false);
+    const dialog = harness.routeNativeElement!.querySelector('dialog')!;
+    dialog.showModal = () => {
+      dialog.open = true;
+    };
+    dialog.close = () => {
+      dialog.open = false;
+    };
     click(harness, 'Finish Game');
+    click(harness, 'Cancel');
     expect(restored.state().status).toBe('empty');
     click(harness, 'Finish Game');
+    dialog.querySelector<HTMLButtonElement>('.primary')!.click();
     restored.finishGame();
     await settled(harness);
     expect(TestBed.inject(Router).url).toBe(`/kanji-quiz/sessions/${firstSession}/results`);

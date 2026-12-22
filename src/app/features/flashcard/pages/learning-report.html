@@ -1,5 +1,5 @@
-<div class="mx-auto max-w-5xl px-6 py-8">
-  <app-learning-nav />
+<app-learning-nav />
+<div class="mx-auto max-w-6xl px-6 pb-8">
   @let selected = selection();
   <h1 class="text-2xl font-bold text-gray-900">
     {{
@@ -15,10 +15,10 @@
     Invalid filters. <a [routerLink]="[]" class="text-indigo-700 underline">Clear filters</a>
   </p>
   } @else {
-  <div class="my-5 flex flex-wrap gap-4">
-    <div>
+  <div class="my-5 flex flex-wrap items-center gap-3 text-sm font-medium text-gray-700">
+    <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       <label for="learning-level">JLPT level</label><select id="learning-level" [ngModel]="selected.scope.level ?? ''"
-        (ngModelChange)="filter($event)" class="ml-2 rounded border p-2">
+        (ngModelChange)="filter($event)" class="h-11 min-w-0 max-w-full rounded-xl border border-gray-300 bg-white px-3 text-gray-900 enabled:hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500">
         <option value="">All levels</option>
         @let levelState = levels();
         @if (levelState.status === 'loaded') {
@@ -28,11 +28,11 @@
         }
       </select>
     </div>
-    <div>
+    <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       <label for="learning-lesson">Lesson</label><select id="learning-lesson"
         [ngModel]="selected.scope.lessonId?.toString() ?? ''"
         (ngModelChange)="filter(selected.scope.level ?? '', $event)" [disabled]="!selected.scope.level"
-        class="ml-2 rounded border p-2">
+        class="h-11 min-w-0 max-w-full rounded-xl border border-gray-300 bg-white px-3 text-gray-900 enabled:hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500">
         <option value="">All lessons</option>
         @let lessonState = lessons();
         @if (lessonState.status === 'loaded') {
@@ -45,15 +45,21 @@
       </select>
     </div>
     @if (selected.kind === 'review') {
-    <div>
+    <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       <label for="learning-queue">Queue</label><select id="learning-queue" [ngModel]="selected.queue"
-        (ngModelChange)="queue($event)" class="ml-2 rounded border p-2">
+        (ngModelChange)="queue($event)" class="h-11 min-w-0 max-w-full rounded-xl border border-gray-300 bg-white px-3 text-gray-900 enabled:hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500">
         <option value="due">Due vocabulary</option>
         <option value="forgotten">Frequently forgotten</option>
       </select>
     </div>
     }
-    <button (click)="refresh()" class="rounded border px-4 py-2">Refresh</button>
+    <button (click)="refresh()" class="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 align-middle text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 border-indigo-200 bg-white text-indigo-700 enabled:hover:bg-indigo-50 enabled:active:bg-indigo-100 focus-visible:outline-indigo-600">
+      <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />
+        </svg>
+      Refresh
+    </button>
   </div>
   @if (levels().status === 'error' || lessons().status === 'error') {
   <p role="alert">Unable to load filter choices. Refresh to retry.</p>
@@ -61,29 +67,29 @@
   @if (statistics(); as state) {
   @if (state.status === 'loaded') {
   <app-progress-summary [statistics]="state.data" />
-  <dl class="my-5 grid grid-cols-2 gap-4 rounded-xl border bg-white p-5 sm:grid-cols-3">
+  <dl class="my-5 grid grid-cols-2 gap-x-4 gap-y-6 rounded-2xl border border-gray-200 bg-white p-4 text-sm font-medium text-gray-600 shadow-sm sm:grid-cols-3 sm:p-5">
     <div>
       <dt>Accepted attempts</dt>
-      <dd>{{ state.data.totalReviewAttempts }}</dd>
+      <dd class="mt-1 text-xl font-bold tabular-nums wrap-anywhere text-indigo-800 sm:text-2xl">{{ state.data.totalReviewAttempts }}</dd>
     </div>
     <div>
       <dt>Scheduled attempts</dt>
-      <dd>{{ state.data.scheduledReviewAttempts }}</dd>
+      <dd class="mt-1 text-xl font-bold tabular-nums wrap-anywhere text-blue-800 sm:text-2xl">{{ state.data.scheduledReviewAttempts }}</dd>
     </div>
     <div>
       <dt>Practice attempts</dt>
-      <dd>{{ state.data.practiceReviewAttempts }}</dd>
+      <dd class="mt-1 text-xl font-bold tabular-nums wrap-anywhere text-slate-800 sm:text-2xl">{{ state.data.practiceReviewAttempts }}</dd>
     </div>
     <div>
       <dt>Remembered self-ratings</dt>
-      <dd>{{ state.data.rememberedCount }}</dd>
+      <dd class="mt-1 text-xl font-bold tabular-nums wrap-anywhere text-emerald-800 sm:text-2xl">{{ state.data.rememberedCount }}</dd>
     </div>
     <div>
       <dt>Forgotten self-ratings</dt>
-      <dd>{{ state.data.forgottenCount }}</dd>
+      <dd class="mt-1 text-xl font-bold tabular-nums wrap-anywhere text-amber-800 sm:text-2xl">{{ state.data.forgottenCount }}</dd>
     </div>
   </dl>
-  <p class="text-sm text-gray-600">
+  <p class="text-sm leading-6 text-gray-600">
     Studied includes practice. Mastered reflects current SRS progress. Due vocabulary can
     include mastered cards. Level and lesson totals overlap and must not be added together.
   </p>
@@ -101,31 +107,32 @@
   </p>
   }
   <p role="status" class="my-3">{{ state.data.totalElements }} vocabulary</p>
-  <ul class="grid gap-4 sm:grid-cols-2">
+  @if (state.data.items.length) {
+  <p class="mb-4 text-sm text-gray-600">Open vocabulary details to choose a lesson for learning or practice.</p>
+  }
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     @for (card of state.data.items; track card.id) {
-    <li class="rounded-xl border border-gray-200 bg-white p-5">
-      <a [routerLink]="['/flashcards/detail', card.id]" class="text-xl font-semibold text-indigo-700 underline"
-        lang="ja">{{ card.word }}</a>
-      <p class="my-2 text-sm text-gray-600">
-        {{ card.progress.status }}
-        @if (card.progress.nextReviewAt) {
-        · Due {{ card.progress.nextReviewAt | date: 'medium' }}
-        }
-      </p>
-      <app-bookmark-button [vocabularyId]="card.id" [bookmarked]="bookmarks.values().get(card.id) ?? card.bookmarked"
-        [busy]="bookmarks.saving() !== null" (changed)="bookmark(card.id, $event)" />
-      <p class="mt-2 text-sm text-gray-500">
-        Open vocabulary details to choose a lesson for learning or practice.
-      </p>
+    <li class="min-w-0">
+      <app-vocabulary-card [card]="card" [confirmed]="bookmarks.values().get(card.id)"
+        [due]="card.progress.nextReviewAt" [busy]="bookmarks.saving() !== null"
+        (changed)="bookmark(card.id, $event)" />
     </li>
     } @empty {
-    <li class="rounded-xl border border-dashed p-6 text-gray-500">
-      No vocabulary in this collection.
+    <li class="col-span-full rounded-xl border border-dashed p-6 text-gray-600">
+      @if (selected.kind !== 'bookmarks') {
+        No vocabulary in this collection.
+      } @else if (state.data.page > 0) {
+        No bookmarks on this page. Try the previous page.
+      } @else if (selected.scope.level || selected.scope.lessonId) {
+        No bookmarks match these filters. <a [routerLink]="[]" class="text-indigo-700 underline">Clear filters</a>
+      } @else {
+        No bookmarks yet. Select the bookmark icon on a word to save it here.
+      }
     </li>
     }
   </ul>
   @if (state.data.totalPages > 1 || state.data.page > 0) {
-  <nav aria-label="Vocabulary pages" class="mt-5 flex items-center gap-4">
+  <nav aria-label="Vocabulary pages" class="mt-5 flex flex-wrap items-center gap-4">
     <button (click)="page(state.data.page - 1)" [disabled]="state.data.page === 0" class="rounded border px-4 py-2">
       Previous
     </button>
@@ -139,7 +146,7 @@
   } @else if (state.status === 'error') {
   <p role="alert">{{ state.message }}</p>
   } @else {
-  <p role="status">Loading vocabulary…</p>
+  <p role="status">{{ selected.kind === 'bookmarks' ? 'Loading bookmarks...' : 'Loading vocabulary...' }}</p>
   }
   }
   @if (bookmarks.error()) {

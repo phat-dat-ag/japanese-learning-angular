@@ -1,0 +1,10 @@
+﻿/* At the Dashboard's four-column breakpoint its right padding can accommodate
+   the scrollbar. Keep the content centered on the full workspace even when
+   the browser reserves a classic scrollbar instead of drawing an overlay. */
+@media (width >= 80rem) {
+  main {
+    --gutter: calc(100vw - 100cqw);
+    max-width: calc(var(--container-7xl) - var(--gutter));
+    padding-inline-end: calc(8 * var(--spacing) - var(--gutter));
+  }
+}

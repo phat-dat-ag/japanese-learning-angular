@@ -4,10 +4,11 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 @Component({
   selector: 'app-learning-nav',
   imports: [RouterLink, RouterLinkActive],
+  host: { class: 'mx-auto block max-w-6xl px-6 pt-8 pb-6' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<nav
     aria-label="Flashcard learning"
-    class="mb-6 flex flex-wrap gap-4 text-sm text-indigo-700"
+    class="flex flex-wrap gap-1 rounded-2xl border border-gray-200 bg-white p-1.5 text-sm shadow-sm"
   >
     @for (link of links; track link.path) {
       <a
@@ -15,7 +16,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         routerLinkActive="font-bold"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
-        class="rounded px-1 py-2 underline focus-visible:outline-2"
+        class="rounded-xl px-3 py-3 font-semibold text-gray-700 hover:bg-indigo-50 hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 aria-[current=page]:bg-indigo-600 aria-[current=page]:text-white"
         >{{ link.label }}</a
       >
     }

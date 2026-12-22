@@ -9,16 +9,23 @@ import { QuizProgressBucket } from '../models/quiz-progress.model';
   template: `
     <h3 class="text-lg font-semibold text-gray-900">{{ title() }}</h3>
     @if (buckets().length) {
-      <div class="mt-3 overflow-x-auto rounded-xl border border-gray-200">
-        <table class="w-full text-left text-sm">
+      <div
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="title()"
+        class="relative mt-3 overflow-x-auto rounded-xl border border-gray-200 focus-visible:outline-2 focus-visible:outline-indigo-600"
+      >
+        <table
+          class="w-full min-w-[42rem] text-right text-sm tabular-nums [&_td]:whitespace-nowrap text-slate-700"
+        >
           <caption class="sr-only">
             {{
               title()
             }}
           </caption>
-          <thead class="bg-gray-50 text-gray-700">
+          <thead class="bg-indigo-50 text-indigo-900">
             <tr>
-              <th scope="col" class="p-3">Classification</th>
+              <th scope="col" class="p-3 text-left">Classification</th>
               <th scope="col" class="p-3">Sessions</th>
               <th scope="col" class="p-3">Answers</th>
               <th scope="col" class="p-3">Correct</th>
@@ -31,13 +38,17 @@ import { QuizProgressBucket } from '../models/quiz-progress.model';
               bucket of buckets();
               track bucket.classification + ':' + bucket.levelId + ':' + bucket.lessonId
             ) {
-              <tr class="border-t border-gray-200">
-                <th scope="row" class="p-3 font-medium">{{ label(bucket) }}</th>
+              <tr class="border-t border-gray-100 even:bg-slate-50 hover:bg-indigo-50">
+                <th scope="row" class="min-w-48 p-3 text-left font-medium text-gray-900">
+                  {{ label(bucket) }}
+                </th>
                 <td class="p-3">{{ bucket.completedSessions }}</td>
                 <td class="p-3">{{ bucket.answeredCount }}</td>
-                <td class="p-3">{{ bucket.correctCount }}</td>
-                <td class="p-3">{{ bucket.incorrectCount }}</td>
-                <td class="p-3">{{ bucket.accuracyPercentage | number: '1.2-2' }}%</td>
+                <td class="p-3 font-semibold text-emerald-700">{{ bucket.correctCount }}</td>
+                <td class="p-3 font-semibold text-rose-700">{{ bucket.incorrectCount }}</td>
+                <td class="p-3 font-bold text-indigo-700">
+                  {{ bucket.accuracyPercentage | number: '1.2-2' }}%
+                </td>
               </tr>
             }
           </tbody>

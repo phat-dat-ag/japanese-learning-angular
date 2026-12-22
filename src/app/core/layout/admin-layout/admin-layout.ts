@@ -18,6 +18,7 @@ import { AuthenticatedLayout } from '../authenticated-layout.directive';
   imports: [Header, RouterLink, RouterLinkActive, RouterOutlet],
   hostDirectives: [AuthenticatedLayout],
   templateUrl: './admin-layout.html',
+  styleUrl: './admin-layout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLayout {

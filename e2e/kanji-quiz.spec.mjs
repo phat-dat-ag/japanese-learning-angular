@@ -7,7 +7,8 @@ async function action(page, name, suffix, expectedStatus = 200) {
   const pending = page.waitForResponse(
     (r) => r.url().endsWith(suffix) && r.request().method() !== 'GET',
   );
-  await page.getByRole('button', { name, exact: true }).click();
+  const scope = suffix === '/finish' ? page.getByRole('dialog') : page;
+  await scope.getByRole('button', { name, exact: true }).click();
   const response = await pending;
   expect(response.status()).toBe(expectedStatus);
   return (await response.json()).data;
@@ -223,10 +224,10 @@ test('Admin lifecycle/import and Player completion through the full stack', asyn
     ).toBe(409);
     await expect(player.getByText('Correct!', { exact: true })).toBeVisible();
     await player.getByRole('button', { name: 'Continue to finish' }).click();
-    player.once('dialog', (d) => d.dismiss());
     await player.getByRole('button', { name: 'Finish Game', exact: true }).click();
-    await expect(player.getByRole('button', { name: 'Finish Game', exact: true })).toBeVisible();
-    player.once('dialog', (d) => d.accept());
+    await player.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+    await expect(player.getByRole('button', { name: 'Finish Game', exact: true })).toBeFocused();
+    await player.getByRole('button', { name: 'Finish Game', exact: true }).click();
     await action(player, 'Finish Game', '/finish');
     await expect(player.getByRole('heading', { name: 'Quiz Results', exact: true })).toBeVisible();
     await expect(player.getByText(/Session .*Completed/)).toBeVisible();
@@ -286,7 +287,7 @@ test('Admin lifecycle/import and Player completion through the full stack', asyn
     await action(player, 'Submit answer', '/answers');
     await expect(player.getByText('Incorrect.', { exact: true })).toBeVisible();
     await player.getByRole('button', { name: 'Continue to finish' }).click();
-    player.once('dialog', (dialog) => dialog.accept());
+    await player.getByRole('button', { name: 'Finish Game', exact: true }).click();
     await action(player, 'Finish Game', '/finish');
     const finalProgress = await request.get(quiz + '/progress', { headers });
     expect((await finalProgress.json()).data).toMatchObject({

@@ -1,5 +1,5 @@
-<section class="mx-auto max-w-3xl">
-  <app-quiz-player-nav />
+<app-quiz-player-nav>
+<section>
   <h1 class="text-3xl font-bold text-gray-900">Kanji Quiz</h1>
   <p class="mt-2 text-gray-600">Set up your game with the available practice questions.</p>
 
@@ -10,7 +10,7 @@
   @case ('error') {
   <div role="alert" class="mt-6 rounded-xl border border-red-200 bg-red-50 p-5">
     <p class="text-red-800">Unable to load quiz configuration.</p>
-    <button type="button" (click)="retry()" class="mt-3 font-semibold text-indigo-700 underline">
+    <button type="button" (click)="retry()" class="quiz-action mt-3">
       Retry
     </button>
   </div>
@@ -20,7 +20,7 @@
   @if (config.totalQuestions === 0) {
   <div class="mt-6 rounded-2xl border border-gray-200 bg-white p-6">
     <p role="status" class="text-gray-700">No playable questions are available yet.</p>
-    <button type="button" (click)="retry()" class="mt-3 font-semibold text-indigo-700 underline">
+    <button type="button" (click)="retry()" class="quiz-action mt-3">
       Refresh availability
     </button>
   </div>
@@ -71,10 +71,10 @@
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <button type="submit"
-          class="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+          class="quiz-action primary">
           {{ submitting() ? 'Starting game...' : 'Start Game' }}
         </button>
-        <button type="button" (click)="retry()" class="font-semibold text-indigo-700 underline">
+        <button type="button" (click)="retry()" class="quiz-action">
           Refresh availability
         </button>
       </div>
@@ -87,7 +87,7 @@
     }
     @if (createdSessionId(); as id) {
     <a [routerLink]="['/kanji-quiz', 'sessions', id]"
-      class="mt-4 inline-block font-semibold text-indigo-700 underline">Open session</a>
+      class="quiz-action mt-4">Open session</a>
     }
   </form>
   }
@@ -95,3 +95,4 @@
   }
   }
 </section>
+</app-quiz-player-nav>

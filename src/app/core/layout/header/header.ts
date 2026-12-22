@@ -13,6 +13,7 @@ export class Header {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  readonly sidebarOpen = input<boolean>();
   readonly showNavigation = input(true);
   readonly pageTitle = input('');
   readonly signingOut = signal(false);

@@ -3,6 +3,16 @@ import { guestGuard, guestLayoutMatch } from './core/auth/guest.guard';
 import { adminGuard, userGuard } from './core/auth/role.guard';
 import { grammarReadGuard } from './features/grammar/grammar.guard';
 
+const upcomingFeatures: Routes = [
+  { path: 'vocabulary', data: { feature: 'Vocabulary' } },
+  { path: 'kanji', data: { feature: 'Kanji' } },
+  { path: 'daily-practice', data: { feature: 'Daily Practice' } },
+  { path: 'progress', data: { feature: 'Progress' } },
+].map((route) => ({
+  ...route,
+  loadComponent: () => import('./features/under-development').then((m) => m.UnderDevelopment),
+}));
+
 export const routes: Routes = [
   {
     path: '',
@@ -53,6 +63,7 @@ export const routes: Routes = [
         pathMatch: 'full',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
+      ...upcomingFeatures,
       {
         path: 'kanji-quiz',
         loadChildren: () =>

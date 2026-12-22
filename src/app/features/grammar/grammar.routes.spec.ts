@@ -37,6 +37,7 @@ describe('Grammar learning authorization and navigation', () => {
       const harness = await RouterTestingHarness.create('/grammar');
       http.expectOne('/api/v1/lessons?level=N5').flush(grammarOk([grammarLesson]));
       harness.detectChanges();
+      expect(harness.routeNativeElement!.matches('app-main-layout')).toBe(true);
       expect(harness.routeNativeElement!.querySelector('a[href="/grammar/9"]')).not.toBeNull();
       expect(
         harness
@@ -61,25 +62,30 @@ describe('Grammar learning authorization and navigation', () => {
     signIn('Admin');
     const harness = await RouterTestingHarness.create('/flashcards');
     expect(TestBed.inject(Router).url).toBe('/admin');
-    const readLink =
-      harness.routeNativeElement!.querySelector<HTMLAnchorElement>('nav a[href="/grammar"]');
+    const readLink = harness.routeNativeElement!.querySelector<HTMLAnchorElement>(
+      'nav a[href="/admin/grammar"]',
+    );
     expect(readLink).not.toBeNull();
     readLink!.click();
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/grammar'));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/admin/grammar'));
+    expect(harness.routeNativeElement!.matches('app-admin-layout')).toBe(true);
     http.expectOne('/api/v1/lessons?level=N5').flush(grammarOk([]));
   });
-  it('keeps User accounts out of Admin editing routes', async () => {
-    signIn('User');
-    await RouterTestingHarness.create('/admin/lessons/9/content');
-    expect(TestBed.inject(Router).url).toBe('/flashcards');
-    http.expectOne('/api/v1/jlpt-levels').flush(grammarOk([]));
-    http
-      .expectOne('/api/v1/flashcards/statistics?')
-      .flush(null, { status: 503, statusText: 'Unavailable in this route test' });
-    http
-      .expectOne('/api/v1/flashcards/sessions?status=IN_PROGRESS&page=0&size=20')
-      .flush(null, { status: 503, statusText: 'Unavailable in this route test' });
-  });
+  it.each(['/admin/grammar', '/admin/grammar/9', '/admin/lessons/9/content'])(
+    'keeps User accounts out of %s',
+    async (url) => {
+      signIn('User');
+      await RouterTestingHarness.create(url);
+      expect(TestBed.inject(Router).url).toBe('/flashcards');
+      http.expectOne('/api/v1/jlpt-levels').flush(grammarOk([]));
+      http
+        .expectOne('/api/v1/flashcards/statistics?')
+        .flush(null, { status: 503, statusText: 'Unavailable in this route test' });
+      http
+        .expectOne('/api/v1/flashcards/sessions?status=IN_PROGRESS&page=0&size=20')
+        .flush(null, { status: 503, statusText: 'Unavailable in this route test' });
+    },
+  );
   it('leaves the mounted reading shell when the session ends', async () => {
     signIn('User');
     const harness = await RouterTestingHarness.create('/grammar');

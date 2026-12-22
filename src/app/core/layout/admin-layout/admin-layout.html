@@ -1,4 +1,6 @@
-<div class="min-h-screen bg-gray-50 lg:flex">
+<div
+  class="@container relative h-dvh overflow-y-auto bg-gray-50 [scrollbar-gutter:stable] lg:flex lg:items-start"
+>
   <aside
     class="border-b border-gray-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r"
   >
@@ -66,9 +68,11 @@
         }
         <li>
           <a
-            routerLink="/grammar"
-            (click)="menuOpen.set(false)"
-            class="flex min-h-11 items-center rounded-xl px-3 py-3 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            routerLink="/admin/grammar"
+            routerLinkActive="bg-indigo-50 text-indigo-700"
+            ariaCurrentWhenActive="page"
+            (click)="menuOpen() && menuToggle.focus(); menuOpen.set(false)"
+            class="flex min-h-11 items-center rounded-xl px-3 py-3 text-sm font-medium text-gray-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
             >Read grammar lessons</a
           >
         </li>
@@ -83,7 +87,9 @@
   </aside>
   <div class="min-w-0 flex-1">
     <app-header [showNavigation]="false" [pageTitle]="pageTitle()" />
-    <main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <main
+      class="mx-auto max-w-7xl p-4 [--grammar-page-max:none] sm:p-6 lg:p-8 [&>router-outlet+*]:block"
+    >
       <router-outlet />
     </main>
   </div>

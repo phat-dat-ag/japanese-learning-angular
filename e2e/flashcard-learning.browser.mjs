@@ -221,11 +221,29 @@ test('keyboard review, uncertain delivery, refresh sign-in, bookmarks and abando
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/login');
   await signIn();
+  const navigation = page.getByRole('navigation', { name: 'Flashcard learning' });
+  await expect(navigation).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('app-sidebar')).toBeVisible();
+  const dashboardBox = await navigation.boundingBox();
+  const expectDashboardLayout = async () => {
+    await expect.poll(() => navigation.boundingBox()).toEqual(dashboardBox);
+  };
+  for (const path of ['review', 'bookmarks', 'statistics']) {
+    await navigation.locator('a[href="/flashcards/' + path + '"]').click();
+    await expect(page).toHaveURL(new RegExp('/flashcards/' + path + '$'));
+    await expectDashboardLayout();
+  }
   await setup();
+  await expect(page.locator('#session-mode')).toBeVisible();
+  await expectDashboardLayout();
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   await expect(page).toHaveURL(/\/flashcards\/sessions\/1$/);
-  await page.getByRole('button', { name: 'Bookmark', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Remove bookmark', exact: true })).toHaveAttribute(
+  await expect(page.locator('.flip-control')).toBeVisible();
+  await expectDashboardLayout();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Bookmark Vocabulary', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove bookmark for Vocabulary', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -247,8 +265,8 @@ test('keyboard review, uncertain delivery, refresh sign-in, bookmarks and abando
   await expect(page).toHaveURL(/\/flashcards\/sessions\/1$/);
   await expect(page.getByRole('heading', { name: 'Session completed' })).toBeVisible();
   await link('/flashcards/bookmarks');
-  await page.getByRole('button', { name: 'Remove bookmark', exact: true }).click();
-  await expect(page.getByText('No vocabulary in this collection.')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove bookmark for Vocabulary', exact: true }).click();
+  await expect(page.getByText(/No bookmarks yet/)).toBeVisible();
   await setup();
   await page.getByLabel('Mode', { exact: true }).selectOption('DUE');
   await page.getByRole('button', { name: 'Start session', exact: true }).click();

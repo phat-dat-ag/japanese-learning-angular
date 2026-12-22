@@ -23,6 +23,7 @@ type ConfigState =
 @Component({
   selector: 'app-quiz-game-setup',
   imports: [QuizPlayerNav, FormsModule, RouterLink],
+  styleUrl: './quiz-actions.css',
   templateUrl: './game-setup.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

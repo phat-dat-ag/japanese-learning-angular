@@ -3,7 +3,11 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, map } from 'rxjs';
-import { authDestination, learningSessionDestination } from '../../core/auth/auth-destination';
+import {
+  adminGrammarDestination,
+  authDestination,
+  learningSessionDestination,
+} from '../../core/auth/auth-destination';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -46,10 +50,13 @@ export class Login {
       )
       .subscribe({
         next: (user) => {
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
           const destination =
             user.role === 'User'
-              ? learningSessionDestination(this.route.snapshot.queryParamMap.get('returnUrl'))
-              : null;
+              ? learningSessionDestination(returnUrl)
+              : user.role === 'Admin'
+                ? adminGrammarDestination(returnUrl)
+                : null;
           if (destination) void this.router.navigateByUrl(destination);
           else void this.router.navigate([authDestination(user)]);
         },

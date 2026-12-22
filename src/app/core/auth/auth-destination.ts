@@ -18,3 +18,9 @@ export function learningSessionDestination(value: string | null | undefined): st
   const match = value?.match(/^\/flashcards\/sessions\/([1-9]\d*)$/);
   return match && Number.isSafeInteger(Number(match[1])) ? value! : null;
 }
+
+export function adminGrammarDestination(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const match = value.match(/^\/admin\/grammar(?:\/([1-9]\d*)|\?level=N[1-5])?$/);
+  return match && (!match[1] || Number.isSafeInteger(Number(match[1]))) ? value : null;
+}
