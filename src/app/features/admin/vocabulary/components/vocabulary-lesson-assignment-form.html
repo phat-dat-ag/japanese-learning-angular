@@ -12,15 +12,19 @@
     <div>
       <label for="lesson-level" class="text-sm font-medium text-gray-700">Assigned JLPT level <span
           class="font-normal text-gray-500">(required)</span></label>
-      <select #first id="lesson-level" required #levelControl="ngModel" aria-describedby="lesson-level-help"
-        [attr.aria-invalid]="(levelControl.touched || form.submitted) && !validLevel" name="level" [ngModel]="level"
+      <app-select
+        #first
+        controlId="lesson-level"
+        required
+        #levelControl="ngModel"
+        describedBy="lesson-level-help"
+        [invalid]="(levelControl.touched || form.submitted) && !validLevel"
+        name="level"
+        [ngModel]="level"
         (ngModelChange)="changeLevel($event)"
-        class="mt-2 block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-gray-900 focus-visible:outline-2 focus-visible:outline-indigo-600">
-        <option value="">Choose an assigned level</option>
-        @for (item of levels(); track item.levelId) {
-        <option [value]="item.code">{{ item.name }}</option>
-        }
-      </select>
+        [options]="lessonLevelOptions()"
+        class="mt-2"
+      />
       <p id="lesson-level-help" class="mt-2 text-sm text-gray-600">
         Assign the lesson’s JLPT level to this vocabulary first.
       </p>
@@ -29,17 +33,21 @@
     <div>
       <label for="assignment-lesson" class="text-sm font-medium text-gray-700">Lesson <span
           class="font-normal text-gray-500">(required)</span></label>
-      <select id="assignment-lesson" #lessonControl="ngModel" [disabled]="!validLevel || loading()"
-        [attr.aria-busy]="loading()" [attr.aria-invalid]="
-            !!fieldErrors().lessonId || ((lessonControl.touched || form.submitted) && !validLesson)
-          " name="lessonId" [(ngModel)]="lessonId" required
-        aria-describedby="assignment-lesson-error assignment-lesson-help"
-        class="mt-2 block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-gray-900 focus-visible:outline-2 focus-visible:outline-indigo-600">
-        <option [ngValue]="null">Choose a lesson</option>
-        @for (item of options(); track item.id) {
-        <option [ngValue]="item.id">Lesson {{ item.lessonNumber }}: {{ item.title }}</option>
-        }
-      </select>
+      <app-select
+        controlId="assignment-lesson"
+        #lessonControl="ngModel"
+        [disabled]="!validLevel || loading()"
+        [busy]="loading()"
+        [invalid]="
+          !!fieldErrors().lessonId || ((lessonControl.touched || form.submitted) && !validLesson)
+        "
+        name="lessonId"
+        [(ngModel)]="lessonId"
+        required
+        describedBy="assignment-lesson-error assignment-lesson-help"
+        [options]="assignmentLessonOptions()"
+        class="mt-2"
+      />
       <p id="assignment-lesson-error" class="mt-2 text-sm text-red-700">
         {{
         fieldErrors().lessonId ||

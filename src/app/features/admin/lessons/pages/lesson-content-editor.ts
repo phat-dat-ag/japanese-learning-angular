@@ -34,10 +34,11 @@ import {
 import { LessonMetadata, positiveInteger } from '../models/lesson.model';
 import { AdminLessonService } from '../services/admin-lesson.service';
 import { LessonContentService } from '../services/lesson-content.service';
+import { Select } from '../../../../shared/select/select';
 
 @Component({
   selector: 'app-admin-lesson-content-editor',
-  imports: [FormsModule, RouterLink, GrammarBlockEditor, GrammarPreview],
+  imports: [Select, FormsModule, RouterLink, GrammarBlockEditor, GrammarPreview],
   templateUrl: './lesson-content-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -282,4 +283,8 @@ export class LessonContentEditor {
       event.returnValue = '';
     }
   }
+  protected readonly blockTypeOptions = this.blockTypes.map((type) => ({
+    value: type,
+    label: String(type),
+  }));
 }

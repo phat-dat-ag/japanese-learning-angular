@@ -54,10 +54,14 @@ describe('Admin vocabulary list', () => {
   }
 
   function select(id: string, value: string): void {
-    const control = element.querySelector<HTMLSelectElement>('#' + id)!;
+    const control = element.querySelector<HTMLButtonElement>('#' + id)!;
 
-    control.value = value;
-    control.dispatchEvent(new Event('change'));
+    control.click();
+    fixture.detectChanges();
+    const options = element.querySelectorAll<HTMLElement>('#' + id + '-options [role=option]');
+    Array.from(options)
+      .find((item) => item.textContent.trim().split(' ')[0] === value)!
+      .click();
     fixture.detectChanges();
   }
 
@@ -73,7 +77,7 @@ describe('Admin vocabulary list', () => {
   it('shows loading then real words, IDs, totals, and accessible management links', () => {
     expect(element.textContent).toContain('Loading vocabulary');
     expect(element.querySelector('[aria-busy]')?.getAttribute('aria-busy')).toBe('true');
-    expect(element.querySelector<HTMLSelectElement>('#vocabulary-lesson')?.disabled).toBe(true);
+    expect(element.querySelector<HTMLButtonElement>('#vocabulary-lesson')?.disabled).toBe(true);
 
     levels();
     flushList();
@@ -86,7 +90,7 @@ describe('Admin vocabulary list', () => {
     expect(element.querySelector('a[href="/admin/vocabulary/import"]')?.textContent).toContain(
       'Import vocabulary file',
     );
-    
+
     const link = element.querySelector('section a');
 
     expect(link?.getAttribute('href')).toBe('/admin/vocabulary/42');
@@ -183,17 +187,32 @@ describe('Admin vocabulary list', () => {
 
     flushList('/api/v1/flashcards?page=1&size=20', { ...firstPage, page: 1 });
     select('vocabulary-level', 'N5');
-    expect(element.querySelector<HTMLSelectElement>('#vocabulary-lesson')?.disabled).toBe(true);
+    expect(element.querySelector<HTMLButtonElement>('#vocabulary-lesson')?.disabled).toBe(true);
     http.expectOne('/api/v1/lessons?level=n5').flush({ success: true, data: [lesson], meta });
     flushList('/api/v1/flashcards?level=N5&page=0&size=20');
-    select('vocabulary-lesson', '7');
+    const trigger = element.querySelector<HTMLButtonElement>('#vocabulary-lesson')!;
+    const press = (key: string) => {
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      fixture.detectChanges();
+    };
+    trigger.click();
+    press('ArrowDown');
+    expect(trigger.getAttribute('aria-activedescendant')).toBe('vocabulary-lesson-option-1');
+    press('Escape');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.value).toBe('');
+    trigger.click();
+    press('End');
+    press('Enter');
+    expect(trigger.value).toBe('7');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
     flushList('/api/v1/flashcards?lesson=7&level=N5&page=0&size=20');
 
     button('Next').click();
 
     flushList('/api/v1/flashcards?lesson=7&level=N5&page=1&size=20', { ...firstPage, page: 1 });
     select('vocabulary-level', 'N4');
-    expect(element.querySelector<HTMLSelectElement>('#vocabulary-lesson')?.value).toBe('');
+    expect(element.querySelector<HTMLButtonElement>('#vocabulary-lesson')?.value).toBe('');
     expect(element.textContent).not.toContain('Greetings');
     http.expectOne('/api/v1/lessons?level=n4').flush({ success: true, data: [], meta });
     flushList('/api/v1/flashcards?level=N4&page=0&size=20');
@@ -202,7 +221,7 @@ describe('Admin vocabulary list', () => {
     button('Clear filters').click();
 
     flushList();
-    expect(element.querySelector<HTMLSelectElement>('#vocabulary-level')?.value).toBe('');
+    expect(element.querySelector<HTMLButtonElement>('#vocabulary-level')?.value).toBe('');
   });
 
   it('resets pagination when page size changes and preserves selected filters', () => {

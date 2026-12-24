@@ -186,11 +186,8 @@ test('Admin lifecycle/import and Player completion through the full stack', asyn
     const rotated = await refreshResponse.json();
     tokens = rotated.data ?? rotated;
     const lesson = player.getByLabel('Lesson', { exact: true });
-    const value = await lesson
-      .locator('option')
-      .filter({ hasText: f.marker })
-      .getAttribute('value');
-    await lesson.selectOption(value);
+    await lesson.click();
+    await player.getByRole('option').filter({ hasText: f.marker }).click();
     await player.getByLabel('Number of questions').fill('0');
     await player.getByRole('button', { name: 'Start Game' }).click();
     await expect(player.locator('#count-error')).not.toBeEmpty();
@@ -278,9 +275,8 @@ test('Admin lifecycle/import and Player completion through the full stack', asyn
     await expect(player.getByRole('heading', { name: 'Quiz Results', exact: true })).toBeVisible();
     await player.getByRole('link', { name: 'Game Setup', exact: true }).click();
     const secondLesson = player.getByLabel('Lesson', { exact: true });
-    await secondLesson.selectOption(
-      await secondLesson.locator('option').filter({ hasText: f.marker }).getAttribute('value'),
-    );
+    await secondLesson.click();
+    await player.getByRole('option').filter({ hasText: f.marker }).click();
     await player.getByLabel('Number of questions').fill('1');
     await action(player, 'Start Game', quiz + '/sessions');
     await player.getByRole('radio', { name: '\u751f\u5f92', exact: true }).check();

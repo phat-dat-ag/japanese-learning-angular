@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { computed, ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,10 +15,11 @@ import {
 import { LessonService } from '../services/lesson.service';
 import { JlptLevelService } from '../services/jlpt-level.service';
 import { BookmarkState } from '../services/bookmark-state';
+import { Select } from '../../../shared/select/select';
 
 @Component({
   selector: 'app-learning-report',
-  imports: [FormsModule, RouterLink, LearningNav, ProgressSummary, VocabularyCard],
+  imports: [Select, FormsModule, RouterLink, LearningNav, ProgressSummary, VocabularyCard],
   providers: [BookmarkState],
   host: { '(window:focus)': 'refresh()' },
   templateUrl: './learning-report.html',
@@ -93,8 +94,8 @@ export class LearningReport {
       switchMap(([s]) =>
         s.valid && s.kind !== 'statistics'
           ? learningView(
-            this.api.collection(s.collection, s.scope, s.page).pipe(map((r) => r.data)),
-          )
+              this.api.collection(s.collection, s.scope, s.page).pipe(map((r) => r.data)),
+            )
           : of(null),
       ),
     ),
@@ -141,4 +142,30 @@ export class LearningReport {
       else this.reload.next();
     }
   }
+  protected readonly learningLevelOptions = computed(() => {
+    const state = this.levels();
+    return [
+      { value: '', label: 'All levels' },
+      ...(state.status === 'loaded' ? state.data : []).map((level) => ({
+        value: level.code,
+        label: level.name,
+      })),
+    ];
+  });
+
+  protected readonly learningLessonOptions = computed(() => {
+    const state = this.lessons();
+    return [
+      { value: '', label: 'All lessons' },
+      ...(state.status === 'loaded' ? state.data : []).map((lesson) => ({
+        value: lesson.id.toString(),
+        label: `Lesson ${lesson.lessonNumber} · ${lesson.title}`,
+      })),
+    ];
+  });
+
+  protected readonly learningQueueOptions = [
+    { value: 'due', label: 'Due vocabulary' },
+    { value: 'forgotten', label: 'Frequently forgotten' },
+  ];
 }

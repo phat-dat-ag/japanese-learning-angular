@@ -179,7 +179,7 @@ describe('Integrated vocabulary form accessibility and recovery', () => {
   for (const item of forms) {
     it(
       item.selector +
-      ' uses shared semantic actions, required labels and invalid-field associations',
+        ' uses shared semantic actions, required labels and invalid-field associations',
       async () => {
         create();
         await open(item.container, item.open);
@@ -198,7 +198,7 @@ describe('Integrated vocabulary form accessibility and recovery', () => {
         expect(button(item.selector, 'Cancel').type).toBe('button');
 
         for (const control of form.querySelectorAll<HTMLInputElement>(
-          'input[required],select[required],textarea[required]',
+          'input[required],[aria-required="true"],textarea[required]',
         )) {
           const label = Array.from(form.querySelectorAll('label')).find(
             (label) => label.htmlFor === control.id,
@@ -273,14 +273,15 @@ describe('Integrated vocabulary form accessibility and recovery', () => {
 
     await open('app-vocabulary-metadata-section:has(#lessons-heading)', 'Add lesson assignment');
 
-    const lesson = element.querySelector<HTMLSelectElement>('#assignment-lesson')!;
+    const lesson = element.querySelector<HTMLButtonElement>('#assignment-lesson')!;
 
     expect(lesson.disabled).toBe(true);
 
-    const level = element.querySelector<HTMLSelectElement>('#lesson-level')!;
+    const level = element.querySelector<HTMLButtonElement>('#lesson-level')!;
 
-    level.value = 'N5';
-    level.dispatchEvent(new Event('change'));
+    level.click();
+    fixture.detectChanges();
+    element.querySelector<HTMLElement>('#lesson-level-option-1')!.click();
     fixture.detectChanges();
 
     await fixture.whenStable();

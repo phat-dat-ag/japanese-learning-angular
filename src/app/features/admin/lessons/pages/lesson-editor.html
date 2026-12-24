@@ -34,20 +34,16 @@
       <legend class="sr-only">Lesson metadata</legend>
       <div>
         <label for="level-id" class="block font-medium">JLPT level</label>
-        <select
-          id="level-id"
+        <app-select
+          controlId="level-id"
           name="levelId"
           [(ngModel)]="draft.levelId"
           required
-          [attr.aria-invalid]="!!fields().levelId"
-          aria-describedby="level-error"
-          class="mt-1 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 focus-visible:outline-indigo-600"
-        >
-          <option [ngValue]="null">Choose a level</option>
-          @for (level of levels(); track level.id) {
-            <option [ngValue]="level.id">{{ level.code }} — {{ level.name }}</option>
-          }
-        </select>
+          [invalid]="!!fields().levelId"
+          describedBy="level-error"
+          [options]="levelIdOptions()"
+          class="mt-1"
+        />
         <p id="level-error" class="text-sm text-red-800">{{ fields().levelId }}</p>
       </div>
       <div>

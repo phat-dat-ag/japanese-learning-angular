@@ -5,12 +5,13 @@
     Explore Japanese grammar by JLPT level, with readings and Vietnamese and English translations.
   </p>
   <label for="grammar-level" class="mt-6 block text-sm font-semibold text-gray-800">JLPT level</label>
-  <select #levelSelect id="grammar-level" [value]="level()" (change)="changeLevel(levelSelect.value)"
-    class="mt-2 min-h-11 rounded-xl border border-gray-300 bg-white px-4 text-gray-900 focus-visible:outline-2 focus-visible:outline-indigo-600">
-    @for (code of levels; track code) {
-    <option [value]="code">{{ code }}</option>
-    }
-  </select>
+  <app-select
+    controlId="grammar-level"
+    [value]="level()"
+    (valueChange)="changeLevel($event)"
+    [options]="grammarLevelOptions"
+    class="mt-2 max-w-48"
+  />
   <section aria-labelledby="grammar-list-heading" [attr.aria-busy]="state().status === 'loading'" class="mt-6">
     <h2 id="grammar-list-heading" class="mb-4 text-xl font-semibold text-gray-900">
       {{ level() }} lessons

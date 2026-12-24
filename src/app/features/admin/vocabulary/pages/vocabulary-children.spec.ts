@@ -464,11 +464,18 @@ describe('Independent vocabulary sections', () => {
     click('Add Meaning');
     await fixture.whenStable();
 
-    const select = element.querySelector<HTMLSelectElement>('#meaning-language')!;
+    const select = element.querySelector<HTMLButtonElement>('#meaning-language')!;
 
-    expect(Array.from(select.options).map((option) => option.value)).toEqual(['en', 'vi']);
-    select.value = 'vi';
-    select.dispatchEvent(new Event('change'));
+    select.click();
+    fixture.detectChanges();
+    const options = element.querySelectorAll<HTMLElement>(
+      '#meaning-language-options [role=option]',
+    );
+    expect(Array.from(options, (item) => item.textContent.trim())).toEqual([
+      'English (en)',
+      'Vietnamese (vi)',
+    ]);
+    options[1].click();
 
     await input('new-meaning', 'Nghĩa');
     await input('meaning-order', '0');

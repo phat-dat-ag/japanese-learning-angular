@@ -21,22 +21,23 @@
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div>
       <label for="question-type" class="text-sm font-medium text-gray-700">Question type</label>
-      <select id="question-type" name="sourceType" [(ngModel)]="filters.sourceType"
-        class="mt-2 block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 focus-visible:outline-indigo-600">
-        <option value="">All types</option>
-        <option value="EXAMPLE">EXAMPLE</option>
-        <option value="CUSTOM">CUSTOM</option>
-      </select>
+      <app-select
+        controlId="question-type"
+        name="sourceType"
+        [(ngModel)]="filters.sourceType"
+        [options]="questionTypeOptions"
+        class="mt-2"
+      />
     </div>
     <div>
       <label for="question-status" class="text-sm font-medium text-gray-700">Status</label>
-      <select id="question-status" name="status" [(ngModel)]="filters.status"
-        class="mt-2 block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 focus-visible:outline-indigo-600">
-        <option value="">All statuses</option>
-        <option value="DRAFT">DRAFT</option>
-        <option value="PUBLISHED">PUBLISHED</option>
-        <option value="ARCHIVED">ARCHIVED</option>
-      </select>
+      <app-select
+        controlId="question-status"
+        name="status"
+        [(ngModel)]="filters.status"
+        [options]="questionStatusOptions"
+        class="mt-2"
+      />
     </div>
     @for (field of idFields; track field.key) {
     <div>
@@ -73,15 +74,13 @@
 @if (queryResult().query; as query) {
 <div class="mt-4 flex items-center gap-3">
   <label for="question-size" class="text-sm font-medium text-gray-700">Questions per page</label>
-  <select #size id="question-size" [value]="query.size" (change)="changeSize(size.value)"
-    class="min-h-11 rounded-xl border border-gray-300 bg-white px-3 focus-visible:outline-indigo-600">
-    @if (query.size && !pageSizes.includes(query.size)) {
-    <option [value]="query.size">{{ query.size }}</option>
-    }
-    @for (value of pageSizes; track value) {
-    <option [value]="value">{{ value }}</option>
-    }
-  </select>
+  <app-select
+    controlId="question-size"
+    [value]="query.size?.toString()"
+    (valueChange)="changeSize($event)"
+    [options]="questionSizeOptions()"
+    class="w-28"
+  />
 </div>
 }
 <section aria-labelledby="results-heading" [attr.aria-busy]="state().status === 'loading'"

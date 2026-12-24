@@ -155,8 +155,9 @@ describe.each(['reading', 'meaning'] as const)('Vocabulary %s editing', (kind) =
       kind === 'meaning',
     );
 
+    fixture.detectChanges();
     if (kind === 'meaning')
-      expect(section().querySelector<HTMLSelectElement>('#meaning-language')?.value).toBe('vi');
+      expect(section().querySelector<HTMLButtonElement>('#meaning-language')?.value).toBe('vi');
 
     expect(
       Array.from(section().querySelectorAll<HTMLButtonElement>('button[data-child-id]')).every(

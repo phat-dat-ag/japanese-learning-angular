@@ -7,17 +7,20 @@
     <div>
       <label for="accent-reading" class="text-sm font-medium text-gray-700">Reading <span
           class="font-normal text-gray-500">(required)</span></label>
-      <select #first id="accent-reading" #readingControl="ngModel" [attr.aria-invalid]="
+      <app-select
+        #first
+        controlId="accent-reading"
+        #readingControl="ngModel"
+        [invalid]="
           !!fieldErrors().readingId || ((readingControl.touched || form.submitted) && !validReading)
-        " name="readingId" [(ngModel)]="readingId" required aria-describedby="accent-reading-error accent-reading-help"
-        class="mt-2 block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-gray-900 focus-visible:outline-2 focus-visible:outline-indigo-600">
-        <option [ngValue]="null">Choose a reading</option>
-        @for (reading of readings(); track reading.readingId) {
-        <option [ngValue]="reading.readingId">
-          {{ reading.reading }} (ID {{ reading.readingId }})
-        </option>
-        }
-      </select>
+        "
+        name="readingId"
+        [(ngModel)]="readingId"
+        required
+        describedBy="accent-reading-error accent-reading-help"
+        [options]="accentReadingOptions()"
+        class="mt-2"
+      />
       <p id="accent-reading-error" class="mt-2 text-sm text-red-700">
         {{
         fieldErrors().readingId ||

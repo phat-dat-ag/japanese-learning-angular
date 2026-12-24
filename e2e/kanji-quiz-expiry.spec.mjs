@@ -63,9 +63,8 @@ test('natural JWT expiration refreshes and restores the same quiz session', asyn
   expect(expiresAt - Date.now()).toBeGreaterThan(14 * 60_000);
   await navigate(page, '/kanji-quiz');
   const lesson = page.getByLabel('Lesson', { exact: true });
-  await lesson.selectOption(
-    await lesson.locator('option').filter({ hasText: f.marker }).getAttribute('value'),
-  );
+  await lesson.click();
+  await page.getByRole('option').filter({ hasText: f.marker }).click();
   await page.getByLabel('Number of questions').fill('1');
   const sessionResponse = page.waitForResponse(
     (r) => r.url().endsWith(quiz + '/sessions') && r.request().method() === 'POST',

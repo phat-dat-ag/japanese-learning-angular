@@ -32,27 +32,25 @@
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
           <label for="level" class="block text-sm font-semibold text-gray-700">JLPT level</label>
-          <select id="level" name="level" [ngModel]="levelId()" (ngModelChange)="selectLevel($event)"
-            class="mt-2 w-full rounded-lg border border-gray-300 bg-white p-3">
-            <option [ngValue]="null">All levels</option>
-            @for (level of config.levels; track level.id) {
-            <option [ngValue]="level.id">
-              {{ level.code }} — {{ level.name }} ({{ level.questionCount }})
-            </option>
-            }
-          </select>
+          <app-select
+            controlId="level"
+            name="level"
+            [ngModel]="levelId()"
+            (ngModelChange)="selectLevel($event)"
+            [options]="levelOptions()"
+            class="mt-2"
+          />
         </div>
         <div>
           <label for="lesson" class="block text-sm font-semibold text-gray-700">Lesson</label>
-          <select id="lesson" name="lesson" [ngModel]="lessonId()" (ngModelChange)="lessonId.set($event)"
-            class="mt-2 w-full rounded-lg border border-gray-300 bg-white p-3">
-            <option [ngValue]="null">All lessons</option>
-            @for (lesson of lessons(); track lesson.id) {
-            <option [ngValue]="lesson.id">
-              {{ lesson.lessonNumber }} — {{ lesson.title }} ({{ lesson.questionCount }})
-            </option>
-            }
-          </select>
+          <app-select
+            controlId="lesson"
+            name="lesson"
+            [ngModel]="lessonId()"
+            (ngModelChange)="lessonId.set($event)"
+            [options]="lessonOptions()"
+            class="mt-2"
+          />
         </div>
       </div>
       <div>

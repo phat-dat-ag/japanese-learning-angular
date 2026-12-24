@@ -101,15 +101,8 @@
       </h2>
       <fieldset [disabled]="locked()" class="mt-4 flex flex-wrap items-end gap-3">
         <legend class="sr-only">Add a block</legend>
-        <label class="text-sm font-medium"
-          >Block type<select
-            [(ngModel)]="addType"
-            class="ml-2 min-h-11 rounded-lg border border-gray-300 px-3"
-          >
-            @for (type of blockTypes; track type) {
-              <option [value]="type">{{ type }}</option>
-            }
-          </select></label
+        <label class="min-w-36 text-sm font-medium"
+          >Block type<app-select [(ngModel)]="addType" label="Block type" [options]="blockTypeOptions" class="mt-1" /></label
         >
         <button
           type="button"

@@ -366,7 +366,8 @@ test.describe('Admin content alignment', () => {
               },
             });
           });
-          await page.locator('#lesson-level').selectOption('N4');
+          await page.locator('#lesson-level').click();
+          await page.getByRole('option', { name: 'N4', exact: true }).click();
           await expect(page.getByText('Loading lessons', { exact: false })).toBeVisible();
           await check();
           pending.resolve();
@@ -386,13 +387,22 @@ test.describe('Admin content alignment', () => {
               },
             }),
           );
-          await page.locator('#lesson-level').selectOption('N3');
+          await page.locator('#lesson-level').click();
+          await page.getByRole('option', { name: 'N3', exact: true }).click();
           await expect(page.locator('tbody tr')).toHaveCount(40);
-          const scrolled = await page.locator('table').evaluate((table) => {
-            table.parentElement.scrollLeft = 100;
-            return table.parentElement.scrollLeft;
+          const layout = await page.locator('table').evaluate((table) => {
+            const wrapper = table.parentElement;
+            const title = table.querySelector('tbody th');
+            wrapper.scrollLeft = wrapper.scrollWidth;
+            return {
+              titleFits: title.scrollWidth <= title.clientWidth,
+              scrollLeft: wrapper.scrollLeft,
+              overflow: wrapper.scrollWidth - wrapper.clientWidth,
+            };
           });
-          expect(scrolled).toBeGreaterThan(0);
+          expect(layout.titleFits).toBe(true);
+          expect(layout.scrollLeft).toBe(layout.overflow);
+          if (width < 640) expect(layout.overflow).toBeGreaterThan(0);
           await check();
         }
       }

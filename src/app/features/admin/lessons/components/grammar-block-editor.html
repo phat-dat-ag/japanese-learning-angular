@@ -5,15 +5,13 @@
       @case ('heading') {
         <label class="block text-sm font-medium"
           >Heading level
-          <select
+          <app-select
             [ngModel]="current.level"
             (ngModelChange)="heading($event)"
-            class="ml-2 min-h-11 rounded-lg border border-gray-300 px-3"
-          >
-            @for (level of headingLevels; track level) {
-              <option [ngValue]="level">{{ level }}</option>
-            }
-          </select>
+            label="Heading level"
+            [options]="headingLevelOptions"
+            class="mt-1"
+          />
         </label>
         <app-grammar-inline-editor
           label="Heading text"
@@ -41,15 +39,13 @@
       @case ('callout') {
         <label class="block text-sm font-medium"
           >Callout style
-          <select
+          <app-select
             [ngModel]="current.variant"
             (ngModelChange)="variant($event)"
-            class="ml-2 min-h-11 rounded-lg border border-gray-300 px-3"
-          >
-            @for (variant of variants; track variant) {
-              <option [value]="variant">{{ variant }}</option>
-            }
-          </select>
+            label="Callout style"
+            [options]="calloutStyleOptions"
+            class="mt-1"
+          />
         </label>
         <app-grammar-inline-editor
           label="Callout text"

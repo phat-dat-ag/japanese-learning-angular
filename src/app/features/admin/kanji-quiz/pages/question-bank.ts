@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
+import {
+  computed,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
@@ -16,6 +23,7 @@ import {
 import { ApiError } from '../../../../core/api/api-error';
 import { QuizQuestionListResponse, QuizQuestionQuery } from '../models/quiz-question.model';
 import { QuizQuestionService } from '../services/quiz-question.service';
+import { Select } from '../../../../shared/select/select';
 
 type QueryResult = { query: QuizQuestionQuery; error?: never } | { error: string; query?: never };
 type ListState =
@@ -73,7 +81,7 @@ function parseQuery(params: ParamMap): QueryResult {
 
 @Component({
   selector: 'app-question-bank',
-  imports: [FormsModule, RouterLink],
+  imports: [Select, FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './question-bank.html',
 })
@@ -198,4 +206,23 @@ export class QuestionBank {
     this.resultsHeading()?.nativeElement.focus();
     this.reload.next();
   }
+  protected readonly questionTypeOptions = [
+    { value: '', label: 'All types' },
+    { value: 'EXAMPLE', label: 'EXAMPLE' },
+    { value: 'CUSTOM', label: 'CUSTOM' },
+  ];
+
+  protected readonly questionStatusOptions = [
+    { value: '', label: 'All statuses' },
+    { value: 'DRAFT', label: 'DRAFT' },
+    { value: 'PUBLISHED', label: 'PUBLISHED' },
+    { value: 'ARCHIVED', label: 'ARCHIVED' },
+  ];
+
+  protected readonly questionSizeOptions = computed(() => {
+    const size = this.queryResult().query?.size;
+    return (
+      size && !this.pageSizes.includes(size) ? [size, ...this.pageSizes] : this.pageSizes
+    ).map((value) => ({ value: String(value), label: String(value) }));
+  });
 }

@@ -70,15 +70,17 @@ describe('GameSetup', () => {
   it('selects filters through the UI and clears a lesson incompatible with a new level', async () => {
     load();
     await fixture.whenStable();
-    const level: HTMLSelectElement = fixture.nativeElement.querySelector('#level');
-    level.selectedIndex = 1;
-    level.dispatchEvent(new Event('change'));
+    const level: HTMLButtonElement = fixture.nativeElement.querySelector('#level');
+    level.click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('#level-option-1').click();
     fixture.detectChanges();
     expect(page.levelId()).toBe(1);
     expect(page.lessons().map((lesson) => lesson.id)).toEqual([10]);
-    const lesson: HTMLSelectElement = fixture.nativeElement.querySelector('#lesson');
-    lesson.selectedIndex = 1;
-    lesson.dispatchEvent(new Event('change'));
+    const lesson: HTMLButtonElement = fixture.nativeElement.querySelector('#lesson');
+    lesson.click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('#lesson-option-1').click();
     fixture.detectChanges();
     expect(page.lessonId()).toBe(10);
     expect(page.maximumCount()).toBe(3);

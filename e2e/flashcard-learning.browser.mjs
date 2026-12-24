@@ -268,10 +268,12 @@ test('keyboard review, uncertain delivery, refresh sign-in, bookmarks and abando
   await page.getByRole('button', { name: 'Remove bookmark for Vocabulary', exact: true }).click();
   await expect(page.getByText(/No bookmarks yet/)).toBeVisible();
   await setup();
-  await page.getByLabel('Mode', { exact: true }).selectOption('DUE');
+  await page.getByLabel('Mode', { exact: true }).click();
+  await page.getByRole('option', { name: 'Review due', exact: true }).click();
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   await expect(page.getByText('No eligible cards.', { exact: false })).toBeVisible();
-  await page.getByLabel('Mode', { exact: true }).selectOption('ALL');
+  await page.getByLabel('Mode', { exact: true }).click();
+  await page.getByRole('option', { name: 'Practice all', exact: true }).click();
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   await page.getByRole('button', { name: 'Reveal meanings', exact: true }).click();
   await page.getByRole('button', { name: 'AGAIN', exact: true }).click();

@@ -3,10 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { GrammarBlock, GrammarInlines, validGrammarText } from '../models/grammar-content.model';
 import { emptyInlines } from '../models/grammar-editing';
 import { GrammarInlineEditor } from './grammar-inline-editor';
+import { Select } from '../../../../shared/select/select';
 
 @Component({
   selector: 'app-grammar-block-editor',
-  imports: [FormsModule, GrammarInlineEditor],
+  imports: [Select, FormsModule, GrammarInlineEditor],
   templateUrl: './grammar-block-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -116,4 +117,13 @@ export class GrammarBlockEditor {
       rows: block.rows.map((row) => row.filter((_, i) => i !== index)),
     });
   }
+  protected readonly headingLevelOptions = this.headingLevels.map((level) => ({
+    value: level,
+    label: String(level),
+  }));
+
+  protected readonly calloutStyleOptions = this.variants.map((variant) => ({
+    value: variant,
+    label: String(variant),
+  }));
 }

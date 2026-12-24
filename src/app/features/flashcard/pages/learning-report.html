@@ -16,41 +16,34 @@
   </p>
   } @else {
   <div class="my-5 flex flex-wrap items-center gap-3 text-sm font-medium text-gray-700">
-    <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-      <label for="learning-level">JLPT level</label><select id="learning-level" [ngModel]="selected.scope.level ?? ''"
-        (ngModelChange)="filter($event)" class="h-11 min-w-0 max-w-full rounded-xl border border-gray-300 bg-white px-3 text-gray-900 enabled:hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500">
-        <option value="">All levels</option>
-        @let levelState = levels();
-        @if (levelState.status === 'loaded') {
-        @for (level of levelState.data; track level.code) {
-        <option [value]="level.code">{{ level.name }}</option>
-        }
-        }
-      </select>
+    <div class="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 sm:w-auto">
+      <label for="learning-level">JLPT level</label><app-select
+        controlId="learning-level"
+        [ngModel]="selected.scope.level ?? ''"
+        (ngModelChange)="filter($event)"
+        [options]="learningLevelOptions()"
+        class="w-full sm:w-52"
+      />
     </div>
-    <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-      <label for="learning-lesson">Lesson</label><select id="learning-lesson"
+    <div class="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 sm:w-auto">
+      <label for="learning-lesson">Lesson</label><app-select
+        controlId="learning-lesson"
         [ngModel]="selected.scope.lessonId?.toString() ?? ''"
-        (ngModelChange)="filter(selected.scope.level ?? '', $event)" [disabled]="!selected.scope.level"
-        class="h-11 min-w-0 max-w-full rounded-xl border border-gray-300 bg-white px-3 text-gray-900 enabled:hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500">
-        <option value="">All lessons</option>
-        @let lessonState = lessons();
-        @if (lessonState.status === 'loaded') {
-        @for (lesson of lessonState.data; track lesson.id) {
-        <option [value]="lesson.id.toString()">
-          Lesson {{ lesson.lessonNumber }} · {{ lesson.title }}
-        </option>
-        }
-        }
-      </select>
+        (ngModelChange)="filter(selected.scope.level ?? '', $event)"
+        [disabled]="!selected.scope.level"
+        [options]="learningLessonOptions()"
+        class="w-full sm:w-72"
+      />
     </div>
     @if (selected.kind === 'review') {
-    <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-      <label for="learning-queue">Queue</label><select id="learning-queue" [ngModel]="selected.queue"
-        (ngModelChange)="queue($event)" class="h-11 min-w-0 max-w-full rounded-xl border border-gray-300 bg-white px-3 text-gray-900 enabled:hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500">
-        <option value="due">Due vocabulary</option>
-        <option value="forgotten">Frequently forgotten</option>
-      </select>
+    <div class="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 sm:w-auto">
+      <label for="learning-queue">Queue</label><app-select
+        controlId="learning-queue"
+        [ngModel]="selected.queue"
+        (ngModelChange)="queue($event)"
+        [options]="learningQueueOptions"
+        class="w-full sm:w-52"
+      />
     </div>
     }
     <button (click)="refresh()" class="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 align-middle text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 border-indigo-200 bg-white text-indigo-700 enabled:hover:bg-indigo-50 enabled:active:bg-indigo-100 focus-visible:outline-indigo-600">

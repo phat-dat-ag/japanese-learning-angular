@@ -24,6 +24,7 @@ import { VocabularyService } from '../services/vocabulary.service';
 @Component({
   selector: 'app-admin-vocabulary-list',
   imports: [RouterLink, VocabularyHeader, VocabularyFilters],
+  styleUrl: '../../management-controls.css',
   templateUrl: './vocabulary-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
