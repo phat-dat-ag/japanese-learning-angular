@@ -2,16 +2,16 @@
   description="Browse your vocabulary collection and open an entry to manage its learning content." />
 
 <a [routerLink]="['/admin', 'vocabulary', 'import']"
-  class="mt-4 inline-flex min-h-11 items-center rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Import
+  class="management-action primary">Import
   vocabulary file</a>
 
-<app-vocabulary-filters [query]="query()" [levelState]="levelState()" [lessonState]="lessonState()"
+<app-vocabulary-filters class="mt-5 block" [query]="query()" [levelState]="levelState()" [lessonState]="lessonState()"
   [pageSizes]="pageSizes" (levelChanged)="changeLevel($event)" (lessonChanged)="changeLesson($event)"
   (sizeChanged)="changeSize($event)" (filtersCleared)="resetFilters()" (levelsRetried)="retryLevels()"
   (lessonsRetried)="retryLessons()" />
 
 <section aria-labelledby="results-heading" [attr.aria-busy]="state().status === 'loading'"
-  class="mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+  class="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-white">
   <div class="border-b border-gray-100 p-5 sm:px-6">
     <h2 #resultsHeading tabindex="-1" id="results-heading" class="text-lg font-semibold text-gray-900">
       Vocabulary collection
@@ -62,10 +62,10 @@
         <span aria-hidden="true">→</span></a>
     </li>
     } @empty {
-    <li class="p-8 text-center sm:p-12">
+    <li class="px-5 py-8 text-center">
       <h3 class="text-lg font-semibold text-gray-900">No vocabulary found</h3>
       <p class="mt-2 text-sm text-gray-600">
-        No entries are available on this page. Try another page or adjust your filters.
+        Adjust your filters or import a vocabulary file to get started.
       </p>
     </li>
     }

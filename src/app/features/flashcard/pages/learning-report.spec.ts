@@ -44,7 +44,8 @@ describe('Learning collections and statistics', () => {
       .flush(learningSuccess(statisticsFixture));
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(element.querySelectorAll('select')[1].value).toBe('12');
+    fixture.detectChanges();
+    expect(element.querySelector<HTMLButtonElement>('#learning-lesson')!.value).toBe('12');
   });
   it('renders bookmark state, removes through DELETE and reloads the collection', async () => {
     const fixture = await setup('bookmarks');
@@ -132,8 +133,8 @@ describe('Learning collections and statistics', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.textContent?.match(/Open vocabulary details/g)).toHaveLength(1);
-    expect(root.querySelector('li')?.textContent).toContain('Due');
-    expect(root.querySelector('li')?.textContent).toContain('REVIEW');
+    expect(root.querySelector('ul.grid > li')?.textContent).toContain('Due');
+    expect(root.querySelector('ul.grid > li')?.textContent).toContain('REVIEW');
     expect(
       Array.from(root.querySelectorAll('li button svg'), (svg) => svg.getAttribute('fill')),
     ).toEqual(['currentColor', 'none']);

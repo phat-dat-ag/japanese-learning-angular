@@ -4,11 +4,14 @@
     <legend class="mb-4 text-lg font-semibold text-gray-900">Question content</legend>
     <div>
       <label for="sourceType" class="font-medium text-gray-800">Question type</label>
-      <select id="sourceType" formControlName="sourceType" aria-describedby="sourceType-error type-help"
-        class="mt-2 block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 focus-visible:outline-indigo-600">
-        <option value="CUSTOM">CUSTOM — own sentence</option>
-        <option value="EXAMPLE">EXAMPLE — linked source</option>
-      </select>
+      <app-select
+        controlId="sourceType"
+        formControlName="sourceType"
+        describedBy="sourceType-error type-help"
+        [invalid]="!!error('sourceType')"
+        [options]="sourceTypeOptions"
+        class="mt-2"
+      />
       <p id="type-help" class="mt-1 text-sm text-gray-600">
         The question type cannot be changed after creation.
       </p>
@@ -42,15 +45,12 @@
       </p>
       @if (examples().length) {
       <label for="example-choice" class="block text-sm font-medium text-gray-800">Choose an example</label>
-      <select #choice id="example-choice" (change)="chooseExample(choice.value)"
-        class="min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 focus-visible:outline-indigo-600">
-        <option value="">Select a source</option>
-        @for (example of examples(); track example.exampleId) {
-        <option [value]="example.exampleId">
-          #{{ example.exampleId }} — {{ example.japaneseReading }}
-        </option>
-        }
-      </select>
+      <app-select
+        controlId="example-choice"
+        (valueChange)="chooseExample($event)"
+        value=""
+        [options]="exampleChoiceOptions()"
+      />
       }
       @if (exampleReading() === undefined) {
       <p class="text-sm text-amber-800">

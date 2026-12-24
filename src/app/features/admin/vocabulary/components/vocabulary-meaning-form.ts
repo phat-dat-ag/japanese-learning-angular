@@ -17,14 +17,14 @@ import {
   VocabularyMeaningUpdateRequest,
 } from '../models/vocabulary-children.model';
 import { validVocabularyText } from '../models/vocabulary-validation';
+import { Select } from '../../../../shared/select/select';
 
 @Component({
   selector: 'app-vocabulary-meaning-form',
-  imports: [FormsModule, VocabularyFormActions],
+  imports: [Select, FormsModule, VocabularyFormActions],
   templateUrl: './vocabulary-meaning-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-
 export class VocabularyMeaningForm implements OnInit {
   readonly initial = input<VocabularyMeaning | null>(null);
   readonly locked = input(false);
@@ -72,4 +72,8 @@ export class VocabularyMeaningForm implements OnInit {
       displayOrder: this.displayOrder,
     });
   }
+  protected readonly meaningLanguageOptions = [
+    { value: 'en', label: 'English (en)' },
+    { value: 'vi', label: 'Vietnamese (vi)' },
+  ];
 }

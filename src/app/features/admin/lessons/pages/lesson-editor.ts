@@ -1,4 +1,5 @@
 import {
+  computed,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -23,10 +24,11 @@ import {
 } from '../models/lesson.model';
 import { lessonError } from '../models/lesson-error';
 import { AdminLessonService } from '../services/admin-lesson.service';
+import { Select } from '../../../../shared/select/select';
 
 @Component({
   selector: 'app-admin-lesson-editor',
-  imports: [FormsModule, RouterLink],
+  imports: [Select, FormsModule, RouterLink],
   templateUrl: './lesson-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -204,4 +206,8 @@ export class LessonEditor {
       },
     });
   }
+  protected readonly levelIdOptions = computed(() => [
+    { value: null, label: 'Choose a level' },
+    ...this.levels().map((level) => ({ value: level.id, label: `${level.code} — ${level.name}` })),
+  ]);
 }

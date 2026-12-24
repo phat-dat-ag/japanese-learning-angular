@@ -150,14 +150,17 @@ describe('Vocabulary learning metadata', () => {
   }
 
   async function select(kind: string, selector: string, label: string): Promise<void> {
-    const select = section(kind).querySelector<HTMLSelectElement>(selector)!;
-    const option = Array.from(select.options).find((option) =>
-      option.textContent?.includes(label),
-    )!;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const select = section(kind).querySelector<HTMLButtonElement>(selector)!;
+    select.click();
+    fixture.detectChanges();
+    const option = Array.from(
+      section(kind).querySelectorAll<HTMLElement>(selector + '-options [role=option]'),
+    ).find((option) => option.textContent?.includes(label))!;
 
     expect(option).toBeDefined();
-    select.value = option.value;
-    select.dispatchEvent(new Event('change'));
+    option.click();
     fixture.detectChanges();
 
     await fixture.whenStable();
@@ -208,9 +211,10 @@ describe('Vocabulary learning metadata', () => {
         await edit(kind, id);
         expect(section(kind).querySelector<HTMLInputElement>(input)!.value).toBe(String(persisted));
         if (kind === 'pitch-accents') {
-          const select = section(kind).querySelector<HTMLSelectElement>('#accent-reading')!;
+          fixture.detectChanges();
+          const select = section(kind).querySelector<HTMLButtonElement>('#accent-reading')!;
 
-          expect(select.selectedOptions[0].textContent).toContain('second reading');
+          expect(select.textContent).toContain('second reading');
           expect(section(kind).textContent).not.toContain('Pattern 98');
         }
 
@@ -491,7 +495,6 @@ describe('Vocabulary learning metadata', () => {
 
       save(kind);
       save(kind);
-
 
       const post = http.expectOne('/api/v1/admin/vocabularies/73/' + kind);
       expect(post.request.method).toBe('POST');

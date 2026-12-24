@@ -61,8 +61,8 @@ describe('Grammar lesson browsing and reading', () => {
       '/grammar/9',
       '/grammar/2',
     ]);
-    const select = harness.routeNativeElement!.querySelector('select')!;
-    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+    const select = harness.routeNativeElement!.querySelector('#grammar-level-options')!;
+    expect(Array.from(select.children).map((option) => option.textContent.trim())).toEqual([
       'N5',
       'N4',
       'N3',

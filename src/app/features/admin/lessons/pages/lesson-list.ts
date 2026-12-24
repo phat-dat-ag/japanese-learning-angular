@@ -6,6 +6,7 @@ import { AuthSession } from '../../../../core/auth/auth-session.service';
 import { LESSON_LEVELS, LessonLevelCode, LessonMetadata } from '../models/lesson.model';
 import { lessonError } from '../models/lesson-error';
 import { AdminLessonService } from '../services/admin-lesson.service';
+import { Select } from '../../../../shared/select/select';
 
 type ListState =
   | { status: 'loading' }
@@ -14,7 +15,8 @@ type ListState =
 
 @Component({
   selector: 'app-admin-lesson-list',
-  imports: [RouterLink],
+  imports: [Select, RouterLink],
+  styleUrl: '../../management-controls.css',
   templateUrl: './lesson-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -103,4 +105,8 @@ export class LessonList {
         },
       });
   }
+  protected readonly lessonLevelOptions = this.levels.map((code) => ({
+    value: code,
+    label: String(code),
+  }));
 }

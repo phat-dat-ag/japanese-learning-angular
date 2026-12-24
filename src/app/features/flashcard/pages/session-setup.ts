@@ -8,10 +8,11 @@ import { LearningNav } from '../components/learning-nav';
 import { SessionMode, SessionSummary } from '../models/learning.model';
 import { learningError, uncertainWrite } from '../models/learning-error';
 import { FlashcardSessionService } from '../services/flashcard-session.service';
+import { Select } from '../../../shared/select/select';
 
 @Component({
   selector: 'app-session-setup',
-  imports: [FormsModule, RouterLink, LearningNav],
+  imports: [Select, FormsModule, RouterLink, LearningNav],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-learning-nav />
   <div class="mx-auto max-w-3xl px-6 pb-8">
@@ -30,16 +31,13 @@ import { FlashcardSessionService } from '../services/flashcard-session.service';
       >
         <div>
           <label for="session-mode" class="block">Mode</label
-          ><select
-            id="session-mode"
+          ><app-select
+            controlId="session-mode"
             name="mode"
             [(ngModel)]="mode"
-            class="mt-1 block w-full rounded border p-2"
-          >
-            <option value="NEW_AND_DUE">Learn new and due</option>
-            <option value="DUE">Review due</option>
-            <option value="ALL">Practice all</option>
-          </select>
+            [options]="sessionModeOptions"
+            class="mt-1"
+          />
         </div>
         <label class="block"
           >Card limit (1–100)<input
@@ -218,4 +216,9 @@ export class SessionSetup implements OnDestroy {
       if (generation === this.generation && revision === this.auth.revision) this.busy.set(false);
     }
   }
+  protected readonly sessionModeOptions = [
+    { value: 'NEW_AND_DUE', label: 'Learn new and due' },
+    { value: 'DUE', label: 'Review due' },
+    { value: 'ALL', label: 'Practice all' },
+  ];
 }

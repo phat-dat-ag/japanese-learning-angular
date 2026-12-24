@@ -1,5 +1,6 @@
 import { VocabularyFormActions } from './vocabulary-form-actions';
 import {
+  computed,
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
@@ -15,25 +16,23 @@ import { validDisplayOrder } from '../models/vocabulary-children.model';
 import { VocabularyDetailData } from '../models/vocabulary-detail.model';
 import { LessonAssignmentAddRequest } from '../models/vocabulary-metadata.model';
 import { FlashcardLesson } from '../../../flashcard/models/flashcard-lesson.model';
+import { Select } from '../../../../shared/select/select';
 
 @Component({
   selector: 'app-vocabulary-lesson-assignment-form',
-  imports: [FormsModule, VocabularyFormActions],
+  imports: [Select, FormsModule, VocabularyFormActions],
   templateUrl: './vocabulary-lesson-assignment-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-
 export class VocabularyLessonAssignmentForm implements OnInit {
   readonly locked = input(false);
   readonly fieldErrors = input<AdditionErrors>({});
   readonly cancelled = output<void>();
-  private readonly first = viewChild<ElementRef<HTMLInputElement | HTMLSelectElement>>('first');
+  private readonly first = viewChild<Select<string | number | null>>('first');
   private readonly orderInput = viewChild<ElementRef<HTMLInputElement>>('orderInput');
-  
+
   constructor() {
-    afterNextRender(() =>
-      (this.first()?.nativeElement ?? this.orderInput()?.nativeElement)?.focus(),
-    );
+    afterNextRender(() => (this.first() ?? this.orderInput()?.nativeElement)?.focus());
   }
 
   readonly initial = input<VocabularyDetailData['lessons'][number] | null>(null);
@@ -90,4 +89,16 @@ export class VocabularyLessonAssignmentForm implements OnInit {
       return;
     this.submitted.emit({ lessonId: this.lessonId, displayOrder: this.displayOrder });
   }
+  protected readonly lessonLevelOptions = computed(() => [
+    { value: '', label: 'Choose an assigned level' },
+    ...this.levels().map((item) => ({ value: item.code, label: item.name })),
+  ]);
+
+  protected readonly assignmentLessonOptions = computed(() => [
+    { value: null, label: 'Choose a lesson' },
+    ...this.options().map((item) => ({
+      value: item.id,
+      label: `Lesson ${item.lessonNumber}: ${item.title}`,
+    })),
+  ]);
 }

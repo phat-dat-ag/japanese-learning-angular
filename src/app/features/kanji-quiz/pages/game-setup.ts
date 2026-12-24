@@ -14,6 +14,7 @@ import { ApiError } from '../../../core/api/api-error';
 import { QuizPlayerNav } from '../components/quiz-player-nav';
 import { QuizGameConfig } from '../models/quiz-player.model';
 import { QuizPlayerService } from '../services/quiz-player.service';
+import { Select } from '../../../shared/select/select';
 
 type ConfigState =
   | { readonly status: 'loading' }
@@ -22,7 +23,7 @@ type ConfigState =
 
 @Component({
   selector: 'app-quiz-game-setup',
-  imports: [QuizPlayerNav, FormsModule, RouterLink],
+  imports: [Select, QuizPlayerNav, FormsModule, RouterLink],
   styleUrl: './quiz-actions.css',
   templateUrl: './game-setup.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -157,4 +158,19 @@ export class GameSetup {
     }
     return 'Unable to start the game. Please try again.';
   }
+  protected readonly levelOptions = computed(() => [
+    { value: null, label: 'All levels' },
+    ...(this.config()?.levels ?? []).map((level) => ({
+      value: level.id,
+      label: `${level.code} — ${level.name} (${level.questionCount})`,
+    })),
+  ]);
+
+  protected readonly lessonOptions = computed(() => [
+    { value: null, label: 'All lessons' },
+    ...this.lessons().map((lesson) => ({
+      value: lesson.id,
+      label: `${lesson.lessonNumber} — ${lesson.title} (${lesson.questionCount})`,
+    })),
+  ]);
 }

@@ -5,6 +5,7 @@ import { catchError, distinctUntilChanged, map, of, startWith, Subject, switchMa
 import { LESSON_LEVELS, LessonLevelCode, LessonMetadata } from '../models/lesson.model';
 import { grammarReadError } from '../models/grammar-read-error';
 import { LessonReadService } from '../services/lesson-read.service';
+import { Select } from '../../../shared/select/select';
 
 type LessonListState =
   | { status: 'loading' }
@@ -12,7 +13,7 @@ type LessonListState =
   | { status: 'ready'; lessons: readonly LessonMetadata[] };
 @Component({
   selector: 'app-grammar-lessons',
-  imports: [RouterLink],
+  imports: [Select, RouterLink],
   templateUrl: './grammar-lessons.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -48,8 +49,7 @@ export class GrammarLessons {
   );
 
   changeLevel(value: string): void {
-    if (value === this.level() || !LESSON_LEVELS.some((code) => code === value))
-      return;
+    if (value === this.level() || !LESSON_LEVELS.some((code) => code === value)) return;
 
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -61,4 +61,8 @@ export class GrammarLessons {
   retry(): void {
     this.reload.next();
   }
+  protected readonly grammarLevelOptions = this.levels.map((code) => ({
+    value: code,
+    label: String(code),
+  }));
 }

@@ -218,7 +218,8 @@ test('learning, exact retries, conflicts, bookmarks, practice and authenticated 
     const practiceCreated = page.waitForResponse(
       (r) => r.url().endsWith(`${root}/sessions`) && r.request().method() === 'POST',
     );
-    await page.getByLabel('Mode', { exact: true }).selectOption('ALL');
+    await page.getByLabel('Mode', { exact: true }).click();
+    await page.getByRole('option', { name: 'Practice all', exact: true }).click();
     await page.getByLabel('Card limit (1–100)').fill('1');
     await page.getByRole('button', { name: 'Start session', exact: true }).click();
     const practiceSession = (await (await practiceCreated).json()).data.session;
@@ -231,7 +232,8 @@ test('learning, exact retries, conflicts, bookmarks, practice and authenticated 
     expect(practiced.progress).toEqual(practiceSession.items[0].progress);
     await expect(page.getByRole('heading', { name: 'Session completed' })).toBeVisible();
     await navigate(page, '/flashcards/review');
-    await page.getByLabel('Queue', { exact: true }).selectOption('forgotten');
+    await page.getByLabel('Queue', { exact: true }).click();
+    await page.getByRole('option', { name: 'Frequently forgotten', exact: true }).click();
     await expect(
       page.locator(`a[href="/flashcards/detail/${practiced.vocabularyId}"]`),
     ).toBeVisible();
@@ -279,7 +281,8 @@ test('learning, exact retries, conflicts, bookmarks, practice and authenticated 
     await navigate(page, '/flashcards/n5');
     await navigate(page, '/flashcards/n5/lessons/' + lesson.id);
     await navigate(page, '/flashcards/learn/' + lesson.id);
-    await page.getByLabel('Mode', { exact: true }).selectOption('ALL');
+    await page.getByLabel('Mode', { exact: true }).click();
+    await page.getByRole('option', { name: 'Practice all', exact: true }).click();
     await page.getByRole('button', { name: 'Start session', exact: true }).click();
     await page.getByRole('button', { name: /^Abandon session/ }).click();
     await page.getByRole('button', { name: 'Abandon session', exact: true }).click();

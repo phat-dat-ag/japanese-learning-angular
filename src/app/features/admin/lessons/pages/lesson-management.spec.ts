@@ -48,11 +48,16 @@ describe('Lesson management', () => {
     page.changeLevel('N4');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toContain('level=N4'));
     expect(stale.cancelled).toBe(true);
-    http
-      .expectOne('/api/v1/lessons?level=N4')
-      .flush(ok([lesson, { ...lesson, id: 2, lessonNumber: 1, displayOrder: 30 }]));
+    http.expectOne('/api/v1/lessons?level=N4').flush(
+      ok([
+        { ...lesson, description: 'Hidden description' },
+        { ...lesson, id: 2, lessonNumber: 1, displayOrder: 30 },
+      ]),
+    );
     harness.detectChanges();
     const rows = harness.routeNativeElement!.querySelectorAll('tbody tr');
+    expect(harness.routeNativeElement!.querySelectorAll('thead th')).toHaveLength(4);
+    expect(rows[0].textContent).not.toContain('Hidden description');
     expect(rows[0].textContent).toContain('20');
     expect(rows[1].textContent).toContain('30');
     page.changeLevel('N4');

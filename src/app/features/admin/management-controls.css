@@ -1,0 +1,22 @@
+@reference "tailwindcss";
+
+.management-action,
+.row-action {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600;
+}
+
+.management-action {
+  @apply inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-center text-sm font-semibold;
+}
+
+.primary {
+  @apply bg-indigo-600 text-white hover:bg-indigo-700;
+}
+
+.secondary {
+  @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+}
+
+.row-action {
+  @apply inline-flex min-h-9 items-center rounded-lg border px-3 text-sm font-medium;
+}

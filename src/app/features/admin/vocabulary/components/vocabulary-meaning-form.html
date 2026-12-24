@@ -20,12 +20,15 @@
     <div>
       <label for="meaning-language" class="mb-2 block text-sm font-medium text-gray-800">Language <span
           class="font-normal text-gray-500">(required)</span></label>
-      <select id="meaning-language" name="language" [(ngModel)]="language" required
-        aria-describedby="meaning-language-help" [attr.aria-invalid]="!!fieldErrors().language"
-        class="min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-gray-50 aria-invalid:border-red-600">
-        <option value="en">English (en)</option>
-        <option value="vi">Vietnamese (vi)</option>
-      </select>
+      <app-select
+        controlId="meaning-language"
+        name="language"
+        [(ngModel)]="language"
+        required
+        describedBy="meaning-language-help"
+        [invalid]="!!fieldErrors().language"
+        [options]="meaningLanguageOptions"
+      />
       <p id="meaning-language-help" class="mt-2 text-sm text-gray-600">
         {{ fieldErrors().language || 'Choose English or Vietnamese.' }}
       </p>

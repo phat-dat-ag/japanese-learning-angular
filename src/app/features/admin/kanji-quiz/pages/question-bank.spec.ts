@@ -84,9 +84,17 @@ describe('Kanji Quiz Question Bank', () => {
     harness.detectChanges();
   }
   function input(id: string, value: string): void {
-    const control = element().querySelector<HTMLInputElement | HTMLSelectElement>('#' + id)!;
+    const control = element().querySelector<HTMLInputElement | HTMLButtonElement>('#' + id)!;
+    if (control instanceof HTMLButtonElement) {
+      control.click();
+      harness.detectChanges();
+      Array.from(element().querySelectorAll<HTMLElement>('#' + id + '-options [role=option]'))
+        .find((item) => item.textContent.trim() === value)!
+        .click();
+      return;
+    }
     control.value = value;
-    control.dispatchEvent(new Event(control.tagName === 'SELECT' ? 'change' : 'input'));
+    control.dispatchEvent(new Event('input'));
   }
 
   it('renders loading, summaries, actual metadata, and working view details with create/edit navigation', async () => {

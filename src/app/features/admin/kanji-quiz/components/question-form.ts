@@ -1,4 +1,5 @@
 import {
+  computed,
   ChangeDetectionStrategy,
   Component,
   input,
@@ -20,10 +21,11 @@ import {
   validateQuestion,
 } from '../models/question-form.model';
 import { QuestionTargetSelector } from './question-target-selector';
+import { Select } from '../../../../shared/select/select';
 
 @Component({
   selector: 'app-question-form',
-  imports: [ReactiveFormsModule, QuestionTargetSelector],
+  imports: [Select, ReactiveFormsModule, QuestionTargetSelector],
   templateUrl: './question-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -156,4 +158,16 @@ export class QuestionForm implements OnChanges {
       })),
     });
   }
+  protected readonly sourceTypeOptions = [
+    { value: 'CUSTOM', label: 'CUSTOM — own sentence' },
+    { value: 'EXAMPLE', label: 'EXAMPLE — linked source' },
+  ];
+
+  protected readonly exampleChoiceOptions = computed(() => [
+    { value: '', label: 'Select a source' },
+    ...this.examples().map((example) => ({
+      value: String(example.exampleId),
+      label: `#${example.exampleId} — ${example.japaneseReading}`,
+    })),
+  ]);
 }
