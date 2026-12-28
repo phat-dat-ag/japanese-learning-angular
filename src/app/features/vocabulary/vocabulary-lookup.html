@@ -1,0 +1,103 @@
+@let current = state();
+@let query = current.query;
+<div class="mx-auto min-w-0 max-w-6xl space-y-5">
+  <header>
+    <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Vocabulary Lookup</h1>
+    <p class="mt-1 text-gray-600">Find Japanese words and the lessons where they appear.</p>
+  </header>
+  <app-lookup-filters
+    class="block"
+    [query]="query"
+    [busy]="current.status === 'loading'"
+    (submitted)="apply($event)"
+  />
+  <section aria-label="Vocabulary results" [attr.aria-busy]="current.status === 'loading'">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div role="status" class="text-sm font-medium text-gray-700">
+        @if (current.status === 'loading') {
+          Searching vocabulary…
+        }
+        @if (current.status === 'loaded') {
+          {{ current.data.totalElements }} vocabulary entries
+        }
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="lookup-size" class="text-sm text-gray-700">Entries per page</label>
+        <app-select
+          class="w-24"
+          controlId="lookup-size"
+          [options]="sizeOptions"
+          [value]="query.size"
+          (valueChange)="resize($event)"
+        />
+      </div>
+    </div>
+    @switch (current.status) {
+      @case ('invalid') {
+        <p role="alert">Invalid search filters. Check the level and lesson or clear the filters.</p>
+      }
+      @case ('error') {
+        <p role="alert">
+          Unable to load vocabulary.
+          <button
+            type="button"
+            class="min-h-11 px-3 font-semibold text-indigo-700 underline"
+            (click)="retry.next()"
+          >
+            Try again
+          </button>
+        </p>
+      }
+      @case ('loaded') {
+        @let data = current.data;
+        @if (data.items.length) {
+          <app-vocabulary-results [items]="data.items" [admin]="admin" [query]="query" />
+          <nav
+            aria-label="Vocabulary pages"
+            class="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm"
+          >
+            <button
+              type="button"
+              class="min-h-11 rounded-xl border border-gray-200 bg-white px-3 font-semibold text-indigo-700 disabled:opacity-50"
+              [disabled]="!data.page"
+              (click)="go(data.page - 1)"
+            >
+              Previous
+            </button>
+            <span>Page {{ data.page + 1 }} of {{ data.totalPages }}</span>
+            <button
+              type="button"
+              class="min-h-11 rounded-xl border border-gray-200 bg-white px-3 font-semibold text-indigo-700 disabled:opacity-50"
+              [disabled]="data.page + 1 >= data.totalPages"
+              (click)="go(data.page + 1)"
+            >
+              Next
+            </button>
+          </nav>
+        } @else if (data.page > 0) {
+          <p role="status">
+            This page is empty.
+            <button
+              type="button"
+              (click)="go(0)"
+              class="min-h-11 px-2 font-semibold text-indigo-700 underline"
+            >
+              Go to first page
+            </button>
+          </p>
+        } @else {
+          <p
+            role="status"
+            class="rounded-2xl border border-gray-200 bg-white p-6 text-center text-gray-600"
+          >
+            {{
+              query.keyword || query.level
+                ? 'No vocabulary matched. Try a different word or clear the filters.'
+                : 'No vocabulary is available yet.'
+            }}
+          </p>
+        }
+      }
+    }
+  </section>
+</div>

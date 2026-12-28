@@ -5,6 +5,8 @@
   class="management-action primary">Import
   vocabulary file</a>
 
+<app-vocabulary-keyword class="mt-5 block" [(keyword)]="draftKeyword"
+  [busy]="state().status === 'loading' && draftKeyword.trim() === (query().keyword ?? '')" (search)="search($event)" />
 <app-vocabulary-filters class="mt-5 block" [query]="query()" [levelState]="levelState()" [lessonState]="lessonState()"
   [pageSizes]="pageSizes" (levelChanged)="changeLevel($event)" (lessonChanged)="changeLesson($event)"
   (sizeChanged)="changeSize($event)" (filtersCleared)="resetFilters()" (levelsRetried)="retryLevels()"

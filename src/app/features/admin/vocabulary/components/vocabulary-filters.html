@@ -4,7 +4,7 @@
 >
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 id="filters-heading" class="font-semibold text-gray-900">Find vocabulary</h2>
-    @if (query().level || query().lesson) {
+    @if (query().keyword || query().level || query().lessonId) {
       <button
         type="button"
         (click)="filtersCleared.emit()"
@@ -63,7 +63,7 @@
         class="mt-2"
         controlId="vocabulary-lesson"
         [options]="lessonOptions()"
-        [value]="query().lesson?.toString() ?? ''"
+        [value]="query().lessonId?.toString() ?? ''"
         (valueChange)="lessonChanged.emit($event)"
         [disabled]="!query().level || lessonState().status !== 'loaded'"
         describedBy="lesson-help"

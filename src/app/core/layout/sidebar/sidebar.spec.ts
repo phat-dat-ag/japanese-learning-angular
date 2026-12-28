@@ -39,8 +39,16 @@ describe('Sidebar', () => {
       '/progress',
     ]);
   });
+  it('opens the learner lookup in the active workspace', async () => {
+    const session = TestBed.inject(AuthSession);
+    session.replace({ accessToken: 'access', refreshToken: 'refresh', expiresIn: 60 });
+    session.setUser({ userId: 'account', username: 'Learner', role: 'User' });
+    const harness = await RouterTestingHarness.create('/vocabulary');
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('h1')?.textContent).toContain('Vocabulary Lookup');
+    expect(root.querySelector('nav a[aria-current="page"]')?.getAttribute('href')).toBe('/vocabulary');
+  });
   it.each([
-    ['/vocabulary', 'Vocabulary'],
     ['/kanji', 'Kanji'],
     ['/daily-practice', 'Daily Practice'],
     ['/progress', 'Progress'],

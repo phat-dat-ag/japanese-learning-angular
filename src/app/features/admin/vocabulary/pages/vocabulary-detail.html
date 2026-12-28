@@ -1,7 +1,12 @@
+@if (lookupParams(); as params) {
+  <a routerLink="/admin/vocabulary-lookup" [queryParams]="params"
+    class="mb-4 inline-flex min-h-11 items-center font-semibold text-indigo-700">← Back to Vocabulary Lookup</a>
+} @else {
 <a [routerLink]="['/admin', 'vocabulary']"
   class="mb-6 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">←
   Back to Vocabulary Management
 </a>
+}
 
 <app-vocabulary-header title="Vocabulary details" description="View and manage this vocabulary entry." />
 
