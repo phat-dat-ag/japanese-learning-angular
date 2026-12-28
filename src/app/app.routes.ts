@@ -4,7 +4,6 @@ import { adminGuard, userGuard } from './core/auth/role.guard';
 import { grammarReadGuard } from './features/grammar/grammar.guard';
 
 const upcomingFeatures: Routes = [
-  { path: 'vocabulary', data: { feature: 'Vocabulary' } },
   { path: 'kanji', data: { feature: 'Kanji' } },
   { path: 'daily-practice', data: { feature: 'Daily Practice' } },
   { path: 'progress', data: { feature: 'Progress' } },
@@ -62,6 +61,12 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
+      },
+      {
+        path: 'vocabulary',
+        title: 'Vocabulary Lookup',
+        loadComponent: () =>
+          import('./features/vocabulary/vocabulary-lookup').then((m) => m.VocabularyLookup),
       },
       ...upcomingFeatures,
       {

@@ -1,3 +1,4 @@
+import { VocabularyKeyword } from '../../../vocabulary/vocabulary-keyword';
 import { vocabularyLoadError } from '../models/vocabulary-load-error';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -23,7 +24,7 @@ import { VocabularyService } from '../services/vocabulary.service';
 
 @Component({
   selector: 'app-admin-vocabulary-list',
-  imports: [RouterLink, VocabularyHeader, VocabularyFilters],
+  imports: [VocabularyKeyword, RouterLink, VocabularyHeader, VocabularyFilters],
   styleUrl: '../../management-controls.css',
   templateUrl: './vocabulary-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,6 +112,12 @@ export class VocabularyList {
     { requireSync: true },
   );
 
+  draftKeyword = '';
+
+  search(keyword: string): void {
+    this.queryChanges.next({ ...this.query(), keyword: keyword || undefined, page: 0 });
+  }
+
   changeLevel(level: string): void {
     if (level === (this.query().level ?? ''))
       return;
@@ -120,7 +127,7 @@ export class VocabularyList {
     if (level && (levels.status !== 'loaded' || !levels.data.some((item) => item.code === level)))
       return;
 
-    this.queryChanges.next({ page: 0, size: this.query().size, level: level || undefined });
+    this.queryChanges.next({ ...this.query(), page: 0, lessonId: undefined, level: level || undefined });
   }
 
   changeLesson(value: string): void {
@@ -133,9 +140,9 @@ export class VocabularyList {
     )
       return;
 
-    if (lesson === this.query().lesson) return;
+    if (lesson === this.query().lessonId) return;
 
-    this.queryChanges.next({ ...this.query(), lesson, page: 0 });
+    this.queryChanges.next({ ...this.query(), lessonId: lesson, page: 0 });
   }
 
   changeSize(value: string): void {
@@ -165,6 +172,7 @@ export class VocabularyList {
   }
 
   resetFilters(): void {
+    this.draftKeyword = '';
     this.queryChanges.next({ page: 0, size: this.query().size });
   }
 

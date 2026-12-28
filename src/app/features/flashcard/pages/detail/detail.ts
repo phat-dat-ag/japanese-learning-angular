@@ -32,6 +32,11 @@ export class FlashcardDetail {
   readonly bookmarks = inject(BookmarkState);
   private readonly learning = inject(FlashcardLearningService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly lookupParams = toSignal(
+    this.route.queryParams?.pipe(
+      map(({ fromLookup, ...params }) => fromLookup === '1' ? params : null),
+    ) ?? of(null),
+  );
   private readonly service = inject(FlashcardService);
   private readonly reload = new Subject<void>();
 

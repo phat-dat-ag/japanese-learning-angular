@@ -11,6 +11,12 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./pages/dashboard').then((m) => m.AdminDashboard),
   },
   {
+    path: 'vocabulary-lookup',
+    title: 'Vocabulary Lookup',
+    data: { adminLookup: true },
+    loadComponent: () => import('../vocabulary/vocabulary-lookup').then((m) => m.VocabularyLookup),
+  },
+  {
     path: 'vocabulary',
     title: 'Vocabulary Management',
     loadComponent: () => import('./vocabulary/pages/vocabulary-list').then((m) => m.VocabularyList),
@@ -63,6 +69,7 @@ export const ADMIN_ROUTES: Routes = [
   ...ADMIN_SECTIONS.filter(
     (section) =>
       section.path !== 'vocabulary' &&
+      section.path !== 'vocabulary-lookup' &&
       section.path !== 'lessons' &&
       section.path !== 'kanji-quiz/questions',
   ).map((section) => ({

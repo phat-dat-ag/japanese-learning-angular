@@ -79,6 +79,11 @@ type SaveState =
 
 export class VocabularyDetail {
   private readonly route = inject(ActivatedRoute);
+  protected readonly lookupParams = toSignal(
+    this.route.queryParams?.pipe(
+      map(({ fromLookup, ...params }) => fromLookup === '1' ? params : null),
+    ) ?? of(null),
+  );
   private readonly service = inject(VocabularyService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);

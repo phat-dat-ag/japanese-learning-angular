@@ -6,14 +6,14 @@ import { VocabularyList } from './vocabulary-list';
 
 const meta = { timestamp: '2026-09-29T00:00:00Z', traceId: 'trace', correlationId: 'correlation' };
 const firstPage = {
-  flashcardItems: [{ id: 42, word: '日本語' }],
+  items: [{ id: 42, word: '日本語', partsOfSpeech: [], levels: [], lessons: [] }],
   page: 0,
   size: 20,
   totalElements: 21,
   totalPages: 2,
 };
 const lesson = { id: 7, lessonNumber: 2, title: 'Greetings', description: 'Lesson description' };
-const listUrl = '/api/v1/flashcards?page=0&size=20';
+const listUrl = '/api/v1/flashcards/search?page=0&size=20';
 
 describe('Admin vocabulary list', () => {
   let fixture: ComponentFixture<VocabularyList>;
@@ -74,6 +74,28 @@ describe('Admin vocabulary list', () => {
     return result!;
   }
 
+  it('searches N4 lesson 1 by ID 26 and preserves a submitted keyword', () => {
+    levels();
+    flushList();
+    const input = element.querySelector<HTMLInputElement>('#lookup-keyword')!;
+    input.value = '学校';
+    input.dispatchEvent(new Event('input'));
+    button('Search').click();
+    fixture.detectChanges();
+    const keyword = encodeURIComponent('学校');
+    const path = '/api/v1/flashcards/search?keyword=' + keyword;
+    flushList(path + '&page=0&size=20');
+    select('vocabulary-level', 'N4');
+    http.expectOne('/api/v1/lessons?level=n4').flush({
+      success: true,
+      data: [{ ...lesson, id: 26, lessonNumber: 1 }],
+      meta,
+    });
+    flushList(path + '&level=N4&page=0&size=20');
+    select('vocabulary-lesson', 'Lesson');
+    flushList(path + '&lessonId=26&level=N4&page=0&size=20');
+  });
+
   it('shows loading then real words, IDs, totals, and accessible management links', () => {
     expect(element.textContent).toContain('Loading vocabulary');
     expect(element.querySelector('[aria-busy]')?.getAttribute('aria-busy')).toBe('true');
@@ -104,7 +126,7 @@ describe('Admin vocabulary list', () => {
 
   it('renders an empty collection without errors or a fictional page count', () => {
     levels();
-    flushList(listUrl, { ...firstPage, flashcardItems: [], totalElements: 0, totalPages: 0 });
+    flushList(listUrl, { ...firstPage, items: [], totalElements: 0, totalPages: 0 });
 
     expect(element.textContent).toContain('No vocabulary found');
     expect(element.querySelector('[role="alert"]')).toBeNull();
@@ -141,7 +163,7 @@ describe('Admin vocabulary list', () => {
     levels();
     http.expectOne(listUrl).flush({
       success: true,
-      data: { ...firstPage, flashcardItems: [{ id: 0, word: 'Invalid' }] },
+      data: { ...firstPage, items: [{ id: 0, word: 'Invalid', partsOfSpeech: [], levels: [], lessons: [] }] },
       meta,
     });
 
@@ -160,13 +182,13 @@ describe('Admin vocabulary list', () => {
 
     expect(element.querySelector('section a')).toBeNull();
     http
-      .expectOne('/api/v1/flashcards?page=1&size=20')
+      .expectOne('/api/v1/flashcards/search?page=1&size=20')
       .flush(null, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
 
     button('Try again').click();
 
-    flushList('/api/v1/flashcards?page=1&size=20', { ...firstPage, page: 1 });
+    flushList('/api/v1/flashcards/search?page=1&size=20', { ...firstPage, page: 1 });
     expect(element.textContent).toContain('Page 2 of 2');
     expect(button('Next').disabled).toBe(true);
 
@@ -185,11 +207,11 @@ describe('Admin vocabulary list', () => {
 
     button('Next').click();
 
-    flushList('/api/v1/flashcards?page=1&size=20', { ...firstPage, page: 1 });
+    flushList('/api/v1/flashcards/search?page=1&size=20', { ...firstPage, page: 1 });
     select('vocabulary-level', 'N5');
     expect(element.querySelector<HTMLButtonElement>('#vocabulary-lesson')?.disabled).toBe(true);
     http.expectOne('/api/v1/lessons?level=n5').flush({ success: true, data: [lesson], meta });
-    flushList('/api/v1/flashcards?level=N5&page=0&size=20');
+    flushList('/api/v1/flashcards/search?level=N5&page=0&size=20');
     const trigger = element.querySelector<HTMLButtonElement>('#vocabulary-lesson')!;
     const press = (key: string) => {
       trigger.dispatchEvent(new KeyboardEvent('keydown', { key }));
@@ -206,16 +228,16 @@ describe('Admin vocabulary list', () => {
     press('Enter');
     expect(trigger.value).toBe('7');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    flushList('/api/v1/flashcards?lesson=7&level=N5&page=0&size=20');
+    flushList('/api/v1/flashcards/search?lessonId=7&level=N5&page=0&size=20');
 
     button('Next').click();
 
-    flushList('/api/v1/flashcards?lesson=7&level=N5&page=1&size=20', { ...firstPage, page: 1 });
+    flushList('/api/v1/flashcards/search?lessonId=7&level=N5&page=1&size=20', { ...firstPage, page: 1 });
     select('vocabulary-level', 'N4');
     expect(element.querySelector<HTMLButtonElement>('#vocabulary-lesson')?.value).toBe('');
     expect(element.textContent).not.toContain('Greetings');
     http.expectOne('/api/v1/lessons?level=n4').flush({ success: true, data: [], meta });
-    flushList('/api/v1/flashcards?level=N4&page=0&size=20');
+    flushList('/api/v1/flashcards/search?level=N4&page=0&size=20');
     expect(element.textContent).toContain('No lessons available for this level');
 
     button('Clear filters').click();
@@ -229,13 +251,13 @@ describe('Admin vocabulary list', () => {
     flushList();
     select('vocabulary-level', 'N5');
     http.expectOne('/api/v1/lessons?level=n5').flush({ success: true, data: [lesson], meta });
-    flushList('/api/v1/flashcards?level=N5&page=0&size=20');
+    flushList('/api/v1/flashcards/search?level=N5&page=0&size=20');
 
     button('Next').click();
 
-    flushList('/api/v1/flashcards?level=N5&page=1&size=20', { ...firstPage, page: 1 });
+    flushList('/api/v1/flashcards/search?level=N5&page=1&size=20', { ...firstPage, page: 1 });
     select('vocabulary-size', '50');
-    flushList('/api/v1/flashcards?level=N5&page=0&size=50', {
+    flushList('/api/v1/flashcards/search?level=N5&page=0&size=50', {
       ...firstPage,
       size: 50,
       totalPages: 1,
@@ -252,7 +274,7 @@ describe('Admin vocabulary list', () => {
     select('vocabulary-level', 'N5');
     expect(initial.cancelled).toBe(true);
 
-    const oldList = http.expectOne('/api/v1/flashcards?level=N5&page=0&size=20');
+    const oldList = http.expectOne('/api/v1/flashcards/search?level=N5&page=0&size=20');
     const oldLessons = http.expectOne('/api/v1/lessons?level=n5');
 
     select('vocabulary-level', 'N4');
@@ -261,7 +283,7 @@ describe('Admin vocabulary list', () => {
 
     http.expectOne('/api/v1/lessons?level=n4').flush({ success: true, data: [], meta });
 
-    flushList('/api/v1/flashcards?level=N4&page=0&size=20');
+    flushList('/api/v1/flashcards/search?level=N4&page=0&size=20');
   });
 
   it('keeps vocabulary usable if levels fail and allows retry', () => {
@@ -285,7 +307,7 @@ describe('Admin vocabulary list', () => {
     http
       .expectOne('/api/v1/lessons?level=n5')
       .flush(null, { status: 500, statusText: 'Server Error' });
-    flushList('/api/v1/flashcards?level=N5&page=0&size=20');
+    flushList('/api/v1/flashcards/search?level=N5&page=0&size=20');
 
     expect(element.textContent).toContain('Unable to load lessons');
 
@@ -301,10 +323,10 @@ describe('Admin vocabulary list', () => {
     flushList();
     button('Next').click();
 
-    flushList('/api/v1/flashcards?page=1&size=20', {
+    flushList('/api/v1/flashcards/search?page=1&size=20', {
       ...firstPage,
       page: 1,
-      flashcardItems: [],
+      items: [],
       totalElements: 0,
       totalPages: 0,
     });
@@ -313,7 +335,7 @@ describe('Admin vocabulary list', () => {
     expect(element.textContent).toContain('This page is no longer available');
     button('Return to first page').click();
 
-    flushList(listUrl, { ...firstPage, flashcardItems: [], totalElements: 0, totalPages: 0 });
+    flushList(listUrl, { ...firstPage, items: [], totalElements: 0, totalPages: 0 });
   });
   it('cancels pending requests when destroyed', () => {
     const levelRequest = http.expectOne('/api/v1/jlpt-levels');

@@ -31,7 +31,7 @@ describe('Home', () => {
     expect(root.querySelector('progress, [role="progressbar"]')).toBeNull();
     const upcoming = root.querySelector(':scope > div > section:last-child')!;
     expect(upcoming.textContent).toContain('Under development');
-    expect(upcoming.textContent).toContain('Vocabulary · Kanji · Daily Practice · Progress');
+    expect(upcoming.textContent).toContain('Kanji · Daily Practice · Progress');
     expect(upcoming.querySelector('a, button')).toBeNull();
   });
 

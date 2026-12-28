@@ -39,12 +39,7 @@ export class VocabularyService {
   private readonly flashcards = inject(FlashcardService);
 
   getVocabularyList(query: VocabularyQuery): Observable<ApiSuccess<VocabularyPage>> {
-    return this.flashcards.getFlashcardPage(query).pipe(
-      map((response) => {
-        const { flashcardItems, ...pagination } = response.data;
-        return { ...response, data: { ...pagination, items: flashcardItems } };
-      }),
-    );
+    return this.flashcards.searchVocabulary(query);
   }
 
   getVocabularyDetail(vocabularyId: number): Observable<ApiSuccess<VocabularyDetailData>> {

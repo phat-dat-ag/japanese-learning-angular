@@ -392,10 +392,10 @@ describe('Vocabulary list keyboard and load-error integration', () => {
   afterEach(() => http.verify());
 
   it('keeps focus on the result heading through pagination loading', () => {
-    http.expectOne('/api/v1/flashcards?page=0&size=20').flush({
+    http.expectOne('/api/v1/flashcards/search?page=0&size=20').flush({
       success: true,
       data: {
-        flashcardItems: [{ id: 73, word: 'word' }],
+        items: [{ id: 73, word: 'word', partsOfSpeech: [], levels: [], lessons: [] }],
         page: 0,
         size: 20,
         totalPages: 2,
@@ -416,10 +416,10 @@ describe('Vocabulary list keyboard and load-error integration', () => {
     fixture.detectChanges();
 
     expect(document.activeElement).toBe(element.querySelector('#results-heading'));
-    http.expectOne('/api/v1/flashcards?page=1&size=20').flush({
+    http.expectOne('/api/v1/flashcards/search?page=1&size=20').flush({
       success: true,
       data: {
-        flashcardItems: [{ id: 74, word: 'other' }],
+        items: [{ id: 74, word: 'other', partsOfSpeech: [], levels: [], lessons: [] }],
         page: 1,
         size: 20,
         totalPages: 2,
@@ -436,7 +436,7 @@ describe('Vocabulary list keyboard and load-error integration', () => {
     'preserves safe authorization feedback for list HTTP %s and a keyboard-safe retry',
     (status) => {
       http
-        .expectOne('/api/v1/flashcards?page=0&size=20')
+        .expectOne('/api/v1/flashcards/search?page=0&size=20')
         .flush(null, { status, statusText: 'Denied' });
       fixture.detectChanges();
       expect(element.textContent).toContain(
@@ -447,9 +447,9 @@ describe('Vocabulary list keyboard and load-error integration', () => {
         .click();
       fixture.detectChanges();
       expect(document.activeElement).toBe(element.querySelector('#results-heading'));
-      http.expectOne('/api/v1/flashcards?page=0&size=20').flush({
+      http.expectOne('/api/v1/flashcards/search?page=0&size=20').flush({
         success: true,
-        data: { flashcardItems: [], page: 0, size: 20, totalPages: 0, totalElements: 0 },
+        data: { items: [], page: 0, size: 20, totalPages: 0, totalElements: 0 },
         meta,
       });
       fixture.detectChanges();

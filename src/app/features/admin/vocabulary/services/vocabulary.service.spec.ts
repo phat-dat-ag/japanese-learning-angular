@@ -7,7 +7,7 @@ import { VocabularyService } from './vocabulary.service';
 
 const meta = { timestamp: '2026-09-29', traceId: 'trace', correlationId: 'correlation' };
 const data = {
-  flashcardItems: [{ id: 42, word: '日本語' }],
+  items: [{ id: 42, word: '日本語', partsOfSpeech: [], levels: [], lessons: [] }],
   page: 2,
   size: 50,
   totalPages: 3,
@@ -31,15 +31,15 @@ describe('VocabularyService read adapter', () => {
   it('maps list items, preserves pagination and metadata, and normalizes query parameters', () => {
     const next = vi.fn();
 
-    service.getVocabularyList({ level: 'n5', lesson: 7, page: 2, size: 50 }).subscribe(next);
+    service.getVocabularyList({ level: 'n5', lessonId: 7, page: 2, size: 50 }).subscribe(next);
 
-    const request = http.expectOne('/api/v1/flashcards?lesson=7&level=N5&page=2&size=50');
+    const request = http.expectOne('/api/v1/flashcards/search?lessonId=7&level=N5&page=2&size=50');
 
     expect(request.request.method).toBe('GET');
     request.flush({ success: true, data, meta });
     expect(next).toHaveBeenCalledWith({
       success: true,
-      data: { items: data.flashcardItems, page: 2, size: 50, totalPages: 3, totalElements: 101 },
+      data: { items: data.items, page: 2, size: 50, totalPages: 3, totalElements: 101 },
       meta,
     });
   });
@@ -48,7 +48,7 @@ describe('VocabularyService read adapter', () => {
     const error = vi.fn();
 
     service.getVocabularyList({ page: 0, size: 20 }).subscribe({ error });
-    http.expectOne('/api/v1/flashcards?page=0&size=20').flush(
+    http.expectOne('/api/v1/flashcards/search?page=0&size=20').flush(
       {
         success: false,
         error: { code: 'UNAVAILABLE', message: 'Diagnostic', details: [] },

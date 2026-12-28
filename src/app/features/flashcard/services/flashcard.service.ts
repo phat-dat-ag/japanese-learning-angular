@@ -10,9 +10,21 @@ import {
 import { FlashcardListQuery } from '../models/flashcard-list-query.model';
 import { Flashcard, isFlashcard } from '../models/flashcard.model';
 
+import { isVocabularyPage, VocabularyPage, VocabularyQuery } from '../../vocabulary/vocabulary-search.model';
+
 @Injectable({ providedIn: 'root' })
 export class FlashcardService {
   private readonly api = inject(ApiClient);
+
+  searchVocabulary(query: VocabularyQuery): Observable<ApiSuccess<VocabularyPage>> {
+    const params = new URLSearchParams();
+    if (query.keyword?.trim()) params.set('keyword', query.keyword.trim());
+    if (query.lessonId !== undefined) params.set('lessonId', String(query.lessonId));
+    if (query.level) params.set('level', query.level.toUpperCase());
+    params.set('page', String(query.page));
+    params.set('size', String(query.size));
+    return this.api.get(`v1/flashcards/search?${params}`, isVocabularyPage);
+  }
 
   getFlashcards(
     lessonNumber: number,

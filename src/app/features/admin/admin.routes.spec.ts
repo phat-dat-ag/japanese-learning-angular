@@ -157,10 +157,10 @@ describe('Admin interface', () => {
     const meta = { timestamp: '2026-09-29', traceId: 'trace', correlationId: 'correlation' };
 
     http.expectOne('/api/v1/jlpt-levels').flush({ success: true, data: [], meta });
-    http.expectOne('/api/v1/flashcards?page=0&size=20').flush({
+    http.expectOne('/api/v1/flashcards/search?page=0&size=20').flush({
       success: true,
       data: {
-        flashcardItems: [{ id: 42, word: '日本語' }],
+        items: [{ id: 42, word: '日本語', partsOfSpeech: [], levels: [], lessons: [] }],
         page: 0,
         size: 20,
         totalElements: 1,

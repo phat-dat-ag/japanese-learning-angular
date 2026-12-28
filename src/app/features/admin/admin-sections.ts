@@ -6,6 +6,12 @@ export const ADMIN_SECTIONS = [
     description: 'A home for managing the Japanese vocabulary used in learning flashcards.',
   },
   {
+    path: 'vocabulary-lookup',
+    label: 'Vocabulary Lookup',
+    title: 'Vocabulary Lookup',
+    description: 'Search words and find their lessons across the curriculum.',
+  },
+  {
     path: 'lessons',
     label: 'Lessons',
     title: 'Lesson Management',

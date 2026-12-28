@@ -8,9 +8,11 @@ import { isJlptLevelResponses, isSupportedJlptLevel, JlptLevel } from '../models
 export class JlptLevelService {
   private readonly api = inject(ApiClient);
 
+  catalogue() {
+    return this.api.get('v1/jlpt-levels', isJlptLevelResponses).pipe(map(response => response.data));
+  }
+
   getLevels(): Observable<readonly JlptLevel[]> {
-    return this.api
-      .get('v1/jlpt-levels', isJlptLevelResponses)
-      .pipe(map((response) => response.data.filter(isSupportedJlptLevel)));
+    return this.catalogue().pipe(map(levels => levels.filter(isSupportedJlptLevel)));
   }
 }
